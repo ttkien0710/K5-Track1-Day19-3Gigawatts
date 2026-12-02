@@ -144,7 +144,7 @@ mark.hl { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 2p
 
 /* ---------- Màn hình khoá & màn hình chính ---------- */
 .lock { min-height: calc(100% + 40px); margin-top: -40px; padding: 70px 14px 24px; color: #fff;
-  background: linear-gradient(170deg, #1e3a8a, #4338ca 55%, #7c3aed); display: flex; flex-direction: column; }
+  background: linear-gradient(170deg, #12303f, #1f4f5c 55%, #4a6b5d); display: flex; flex-direction: column; }
 .lock-date { text-align: center; font-size: 17px; font-weight: 600; opacity: .9; }
 .lock-clock { text-align: center; font-size: 76px; font-weight: 300; line-height: 1; margin: 4px 0 26px; }
 .lock-list { display: flex; flex-direction: column; gap: 8px; }
@@ -156,7 +156,7 @@ mark.hl { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 2p
 .notif .nf-body { font-size: 14px; }
 .notif-banner { position: absolute; top: 46px; left: 10px; right: 10px; z-index: 25; animation: drop .3s ease-out; }
 @keyframes drop { from { transform: translateY(-120%); } to { transform: translateY(0); } }
-.home { min-height: calc(100% + 40px); margin-top: -40px; padding: 70px 22px 24px; background: linear-gradient(170deg, #1e3a8a, #4338ca 55%, #7c3aed); }
+.home { min-height: calc(100% + 40px); margin-top: -40px; padding: 70px 22px 24px; background: linear-gradient(170deg, #12303f, #1f4f5c 55%, #4a6b5d); }
 .home-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 10px; }
 .home-app { border: 0; background: none; color: #fff; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .home-app i { font-style: normal; width: 58px; height: 58px; border-radius: 14px; display: grid; place-items: center; font-size: 28px; background: rgba(255,255,255,.92); }
