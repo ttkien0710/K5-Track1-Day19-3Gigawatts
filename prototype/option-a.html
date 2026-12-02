@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Phương án A · Tự ghim việc</title>
+  <link rel="stylesheet" href="shared/style.css">
+
+  <!-- GHI CHÚ ĐIỀU PHỐI: chỉ hiện khi nhấn Shift + F. Người thử không thấy. -->
+  <template id="facilitator-notes">
+    <h3>THÔNG TIN KIỂM THỬ · OPTION A · Tự ghim việc</h3>
+    <p><b>Kỳ vọng hành vi (We expect the tester to):</b> bấm ảnh thu nhỏ hoặc nút <i>Ghim việc</i> ngay sau khi chụp, chọn loại việc và mốc giờ; lúc 20:00 bấm thông báo để mở lại ảnh và tự đọc ra việc cần làm.</p>
+    <p><b>Điểm nóng cần quan sát (Watch for):</b></p>
+    <ul>
+      <li>Có ghim không, hay bấm “Cất điện thoại” luôn vì đang vội?</li>
+      <li>Có chọn loại việc (tuỳ chọn) hay bỏ qua? Mất bao nhiêu chạm, bao lâu?</li>
+      <li>Lúc 20:00: có đọc lại ảnh để tìm hạn chót “9h sáng mai” không?</li>
+      <li>Nếu không ghim: có tự mở Ảnh hoặc Zalo để tìm lại không?</li>
+    </ul>
+    <p><b>Cấm giải thích (Do not explain):</b> nút <i>Ghim việc</i>, dòng “Ứng dụng không đọc nội dung ảnh”, các lựa chọn giờ, ý nghĩa của loại việc.</p>
+  </template>
+</head>
+<body>
+  <script src="shared/fixture.js"></script>
+  <script src="shared/frame.js"></script>
+  <script>
+    /*
+     * OPTION A — TỰ GHIM VIỆC (tự trị thấp, KHÔNG có AI)
+     * Người phụ trách: Thành viên 1
+     * Chỉ dựng 2 khoảnh khắc: t1 (17:06, vừa chụp) và t2 (20:00, màn hình khoá).
+     * Dữ liệu: api.F.manual (loại việc, mốc giờ). KHÔNG dùng api.F.ai.
+     */
+    Frame.init({
+      option: "A",
+
+      // Khi người thử bấm vào ảnh thu nhỏ vừa chụp (tuỳ chọn)
+      onThumbClick(api) {
+        // TODO: mở bảng Ghim việc, ví dụ: api.sheet(`...`)
+      },
+
+      // 17:06: ngay sau khi chụp. Ảnh thu nhỏ đã có sẵn ở góc dưới (api.thumb).
+      t1(api) {
+        // TODO (Thành viên 1): dựng điểm tương tác then chốt ở t1.
+        // Gợi ý API: api.sheet(html), api.toast(text, {undo}), api.state.pinned = {...}
+        api.layer.insertAdjacentHTML("beforeend",
+          `<div class="card" style="position:absolute;left:14px;right:14px;bottom:200px">⚙️ Option A · màn hình t₁ đang dựng</div>`);
+      },
+
+      // 20:00: màn hình khoá đã có sẵn. Dùng api.state để biết lúc chiều người thử đã làm gì.
+      t2(api) {
+        // TODO (Thành viên 1): nếu api.state.pinned thì thêm thông báo nhắc, ví dụ:
+        // api.addLockNotification({ title: "…", body: "…", onOpen: () => api.viewShot("task", { onBack: api.home }) });
+      },
+    });
+  </script>
+</body>
+</html>

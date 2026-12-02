@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Phương án C · Bản tin việc buổi tối</title>
+  <link rel="stylesheet" href="shared/style.css">
+
+  <!-- GHI CHÚ ĐIỀU PHỐI: chỉ hiện khi nhấn Shift + F. Người thử không thấy. -->
+  <template id="facilitator-notes">
+    <h3>THÔNG TIN KIỂM THỬ · OPTION C · Bản tin việc buổi tối</h3>
+    <p><b>Kỳ vọng hành vi (We expect the tester to):</b> lúc 17:06 không phải làm gì (chỉ thấy thông báo nhỏ tự biến mất); lúc 20:00 mở bản tin, kiểm tra việc AI đã tự đặt nhắc, xử lý mục “Cần bạn xác nhận” và biết ngay việc cần làm.</p>
+    <p><b>Điểm nóng cần quan sát (Watch for):</b></p>
+    <ul>
+      <li>Lúc 17:06: có đọc thông báo nhỏ không? Có tìm cách “làm gì đó” với ảnh không?</li>
+      <li>Lúc 20:00: có mở nhóm “Không phải việc” (thu gọn) để kiểm tra AI có bỏ sót không?</li>
+      <li>Mục biên lai (độ tự tin thấp): xác nhận nhầm, bỏ qua, hay sửa?</li>
+      <li>Có dùng Hoàn tác / Tạm dừng không? Có hỏi “AI đã làm gì với ảnh của mình?”</li>
+    </ul>
+    <p><b>Cấm giải thích (Do not explain):</b> AI đã tự đặt nhắc, ba nhóm trong bản tin, nút “Đây là việc”, Hoàn tác tất cả, Tạm dừng tự tổng hợp.</p>
+  </template>
+</head>
+<body>
+  <script src="shared/fixture.js"></script>
+  <script src="shared/frame.js"></script>
+  <script>
+    /*
+     * OPTION C — BẢN TIN VIỆC BUỔI TỐI (tự trị cao, AI tự làm → người xem lại)
+     * Người phụ trách: Thành viên 3
+     * Quy tắc từ Chặng 3: Act khi độ tự tin cao (ảnh task), Ask khi thấp (ảnh bill),
+     * Don't Act: không xoá ảnh, không gửi tin, không mở link.
+     */
+    Frame.init({
+      option: "C",
+
+      onThumbClick(api) {
+        // C không yêu cầu thao tác ở t1. Bấm ảnh thu nhỏ chỉ mở xem ảnh như bình thường:
+        api.viewShot("task", { onBack: () => api.chatApp() });
+      },
+
+      // 17:06: chỉ một thông báo nhỏ, tự biến mất, không cần bấm.
+      t1(api) {
+        // TODO (Thành viên 3): ví dụ api.toast("Đã ghi nhận. Tổng hợp việc lúc 20:00.", { ms: 3500 });
+        api.layer.insertAdjacentHTML("beforeend",
+          `<div class="card" style="position:absolute;left:14px;right:14px;bottom:200px">⚙️ Option C · màn hình t₁ đang dựng</div>`);
+      },
+
+      // 20:00: thông báo "Bản tin việc" → mở màn hình bản tin (3 nhóm: Đã đặt nhắc / Cần xác nhận / Không phải việc).
+      t2(api) {
+        // TODO (Thành viên 3): api.addLockNotification({ title: "Bản tin việc chiều nay", body: "…", onOpen: () => renderDigest(api) });
+      },
+    });
+  </script>
+</body>
+</html>

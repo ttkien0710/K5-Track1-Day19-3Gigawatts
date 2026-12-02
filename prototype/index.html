@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thử nghiệm 3 phương án · 3Gigawatts</title>
+  <link rel="stylesheet" href="shared/style.css">
+</head>
+<body>
+  <main class="page">
+    <h1>Giữ lại việc từ ảnh chụp màn hình</h1>
+    <p class="lead">Bạn sẽ thử lần lượt <b>3 phương án</b> cho cùng một tình huống. Không có cách làm đúng hay sai. Hãy thao tác như khi dùng điện thoại của chính mình và nói to những gì bạn đang nghĩ.</p>
+
+    <div class="card">
+      <p class="card-title">Tình huống</p>
+      <p style="margin:0">17:06 chiều, bạn đang vội rời chỗ làm thì nhóm chat dự án có tin nhắn mới giao việc cho bạn. Bạn chụp màn hình lại rồi cất điện thoại. 20:00 tối, bạn đã về đến nhà.</p>
+      <p class="card-title" style="margin-top:12px">Nhiệm vụ</p>
+      <p style="margin:0">Giữ lại việc trong tin nhắn khi đang vội, và tối nay ở nhà, bắt tay vào làm đúng việc đó trước hạn.</p>
+    </div>
+
+    <div class="section-label">Người điều phối chọn người thử</div>
+    <div class="testers" id="testers"></div>
+
+    <div style="margin-top:20px" class="row">
+      <a class="btn btn-primary" id="start" href="#" aria-disabled="true">Bắt đầu →</a>
+      <span class="muted small" id="start-hint">Chọn người thử trước.</span>
+    </div>
+
+    <p class="small muted" style="margin-top:36px">Dành cho người điều phối: trong lúc thử, nhấn <b>Shift + F</b> để mở ghi chú điều phối và nhật ký thao tác. Không mở khi người thử đang nhìn màn hình.</p>
+  </main>
+
+  <script src="shared/fixture.js"></script>
+  <script>
+    const F = window.FIXTURE;
+    const FILES = { A: "option-a.html", B: "option-b.html", C: "option-c.html" };
+    const box = document.getElementById("testers");
+    const start = document.getElementById("start");
+    const hint = document.getElementById("start-hint");
+    let picked = sessionStorage.getItem("proto-tester");
+
+    function render() {
+      box.innerHTML = Object.entries(F.rotation).map(([n, order]) => `
+        <button class="tester ${picked === n ? "on" : ""}" data-n="${n}">
+          <div class="muted small">Người thử ${n}</div>
+          <div class="order">${order.split("").join(" → ")}</div>
+        </button>`).join("");
+      box.querySelectorAll(".tester").forEach((b) => (b.onclick = () => pick(b.dataset.n)));
+      if (picked) {
+        const order = F.rotation[picked];
+        start.href = `${FILES[order[0]]}?order=${order}&i=0`;
+        start.removeAttribute("aria-disabled");
+        hint.textContent = `Thứ tự: ${order.split("").map((o) => `Phương án ${o}`).join(" → ")}`;
+      }
+    }
+    function pick(n) {
+      if (picked && picked !== n && sessionStorage.getItem("proto-log")) {
+        if (!confirm("Đổi người thử sẽ xoá nhật ký thao tác của người trước. Bạn đã sao chép nhật ký chưa?")) return;
+      }
+      if (picked !== n) sessionStorage.removeItem("proto-log");
+      picked = n;
+      sessionStorage.setItem("proto-tester", n);
+      render();
+    }
+    start.addEventListener("click", (e) => { if (!picked) e.preventDefault(); });
+    render();
+  </script>
+</body>
+</html>

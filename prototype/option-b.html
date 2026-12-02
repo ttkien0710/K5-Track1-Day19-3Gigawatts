@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Phương án B · Thẻ gợi ý việc</title>
+  <link rel="stylesheet" href="shared/style.css">
+
+  <!-- GHI CHÚ ĐIỀU PHỐI: chỉ hiện khi nhấn Shift + F. Người thử không thấy. -->
+  <template id="facilitator-notes">
+    <h3>THÔNG TIN KIỂM THỬ · OPTION B · Thẻ gợi ý việc</h3>
+    <p><b>Kỳ vọng hành vi (We expect the tester to):</b> đọc thẻ việc AI soạn sau khi chụp, đối chiếu với đoạn chữ được tô sáng, sửa nếu thấy sai rồi bấm <i>Duyệt</i>; lúc 20:00 mở lời nhắc và biết ngay việc gì, cho ai, hạn khi nào.</p>
+    <p><b>Điểm nóng cần quan sát (Watch for):</b></p>
+    <ul>
+      <li>Có đọc đoạn tô sáng và dòng “suy ra từ ‘9h sáng mai’” không, hay bấm Duyệt ngay?</li>
+      <li>Có để ý cảnh báo link bị cắt không?</li>
+      <li>Thẻ sai ở ảnh biên lai (độ tự tin thấp): bỏ qua, sửa hay lỡ duyệt?</li>
+      <li>Có tỏ ra khó chịu vì bị hỏi lúc đang vội không (nói gì, dừng bao lâu)?</li>
+    </ul>
+    <p><b>Cấm giải thích (Do not explain):</b> nhãn “Độ tự tin: Thấp”, viền vàng, phần tô sáng, nút Duyệt / Bỏ qua, việc thẻ không tự đặt nhắc khi chưa duyệt.</p>
+  </template>
+</head>
+<body>
+  <script src="shared/fixture.js"></script>
+  <script src="shared/frame.js"></script>
+  <script>
+    /*
+     * OPTION B — THẺ GỢI Ý VIỆC (tự trị trung bình, AI hỏi → người duyệt)
+     * Người phụ trách: Thành viên 2
+     * Dữ liệu AI dựng sẵn: api.F.ai.task, api.F.ai.bill (lỗi cài sẵn), api.F.ai.food.
+     */
+    Frame.init({
+      option: "B",
+
+      onThumbClick(api) {
+        // TODO: mở lại thẻ việc nếu người thử đã đóng
+      },
+
+      // 17:06: AI soạn thẻ việc ngay sau khi chụp. CHƯA đặt nhắc nếu chưa bấm Duyệt.
+      t1(api) {
+        // TODO (Thành viên 2): dựng thẻ việc. Gợi ý:
+        // const ai = api.F.ai.task;
+        // api.sheet(`... ${api.shot("task", { scale: .5, highlight: ai.highlight })} ...`)
+        // Sau khi duyệt: api.state.approved = true; api.toast("Đã đặt nhắc 20:00", { undo: () => { api.state.approved = false; } });
+        // Lỗi cài sẵn: hiện thêm thẻ cho ảnh biên lai (api.F.ai.bill, độ tự tin thấp).
+        api.layer.insertAdjacentHTML("beforeend",
+          `<div class="card" style="position:absolute;left:14px;right:14px;bottom:200px">⚙️ Option B · màn hình t₁ đang dựng</div>`);
+      },
+
+      // 20:00: chỉ có thông báo nếu lúc chiều người thử đã Duyệt.
+      t2(api) {
+        // TODO (Thành viên 2): if (api.state.approved) api.addLockNotification({ ... });
+      },
+    });
+  </script>
+</body>
+</html>
