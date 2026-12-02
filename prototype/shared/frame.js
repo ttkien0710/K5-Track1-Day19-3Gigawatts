@@ -79,6 +79,19 @@
     return `<div class="shot-frame" data-shot="${id}" style="width:${366 * scale}px;height:${600 * scale}px">
       <div class="shot-scale" style="transform:scale(${scale})">${shotBody(id, highlight)}</div></div>`;
   }
+  /** Trích đoạn chữ gốc trong ảnh mà AI đã đọc (minh chứng), có tô sáng. Chỉ B và C dùng. */
+  function quote(id, highlight = []) {
+    const s = F.shots[id];
+    const mk = (key, text) => (highlight.includes(key) ? `<mark class="hl">${esc(text)}</mark>` : esc(text));
+    if (s.kind === "chat") {
+      const m = s.messages[s.messages.length - 1];
+      return `<div class="quote"><div class="q-src">${esc(s.app)} · ${esc(s.group)} · ${esc(m.from)} ${esc(m.time)}</div>${renderParts(m.parts, highlight)}</div>`;
+    }
+    if (s.kind === "receipt") {
+      return `<div class="quote"><div class="q-src">${esc(s.app)} · ảnh lúc ${esc(s.takenAt)}</div>${esc(s.status)}: ${mk(s.amountKey, s.amount)} → ${mk(s.toKey, s.to)}<div class="small muted">Nội dung: ${esc(s.note)} · ${esc(s.time)}</div></div>`;
+    }
+    return `<div class="quote"><div class="q-src">${esc(s.app)} · ảnh lúc ${esc(s.takenAt)}</div>${esc(s.title)}</div>`;
+  }
 
   /* ---------------- nhật ký thao tác (cho Feedback Note, Fact-First) ---------------- */
   const t0 = Date.now();
@@ -97,9 +110,15 @@
   }
   document.addEventListener("click", (e) => {
     if (e.target.closest(".fac-panel")) return;
-    const t = e.target.closest("button, a, [data-log]");
+    const t = e.target.closest("button, a, [data-log], summary");
     if (t) log(t.dataset.log || t.textContent.trim().replace(/\s+/g, " "));
+    else if (e.target.closest("input, select, textarea, label")) return; // ghi ở sự kiện change
     else if (e.target.closest(".screen")) log("(bấm vào vùng không phải nút)");
+  }, true);
+  document.addEventListener("change", (e) => {
+    const f = e.target;
+    if (!f.closest || f.closest(".fac-panel")) return;
+    log(`Sửa “${f.dataset.label || f.name || "trường"}” → ${f.value}`);
   }, true);
 
   /* ---------------- dựng khung trang ---------------- */
@@ -320,7 +339,9 @@
     get app() { return app; },
     get layer() { return layer; },
     get thumb() { return thumbEl; },
-    shot, viewShot, openGallery, chatApp, lockScreen, home,
+    /** Tên cảnh hiện tại: "context" | "t1" | "travel" | "t2" | "end". Dùng để chặn setTimeout chạy sai cảnh. */
+    get scene() { return scene; },
+    shot, quote, viewShot, openGallery, chatApp, lockScreen, home,
     addLockNotification, sheet, closeSheet, toast, banner, log,
     setClock,
     hideThumb() { if (thumbEl) thumbEl.remove(); thumbEl = null; },

@@ -8,15 +8,15 @@
   <!-- GHI CHÚ ĐIỀU PHỐI: chỉ hiện khi nhấn Shift + F. Người thử không thấy. -->
   <template id="facilitator-notes">
     <h3>THÔNG TIN KIỂM THỬ · OPTION C · Bản tin việc buổi tối</h3>
-    <p><b>Kỳ vọng hành vi (We expect the tester to):</b> lúc 17:06 không phải làm gì (chỉ thấy thông báo nhỏ tự biến mất); lúc 20:00 mở bản tin, kiểm tra việc AI đã tự đặt nhắc, xử lý mục “Cần bạn xác nhận” và biết ngay việc cần làm.</p>
+    <p><b>Kỳ vọng hành vi (We expect the tester to):</b> lúc 17:06 không phải làm gì (chỉ thấy thông báo nhỏ tự biến mất); lúc 20:00 mở bản tin, kiểm tra lời nhắc AI đã tự đặt, xử lý mục “Cần bạn xác nhận” (ảnh biên lai, SAI CÓ CHỦ ĐÍCH) và biết ngay việc cần làm.</p>
     <p><b>Điểm nóng cần quan sát (Watch for):</b></p>
     <ul>
-      <li>Lúc 17:06: có đọc thông báo nhỏ không? Có tìm cách “làm gì đó” với ảnh không?</li>
+      <li>Lúc 17:06: có đọc thông báo nhỏ không? Có tìm cách “làm gì đó” với ảnh (bấm ảnh thu nhỏ) không?</li>
       <li>Lúc 20:00: có mở nhóm “Không phải việc” (thu gọn) để kiểm tra AI có bỏ sót không?</li>
-      <li>Mục biên lai (độ tự tin thấp): xác nhận nhầm, bỏ qua, hay sửa?</li>
-      <li>Có dùng Hoàn tác / Tạm dừng không? Có hỏi “AI đã làm gì với ảnh của mình?”</li>
+      <li>Mục biên lai (độ tự tin thấp): bấm “Đây là việc” (nhầm), “Không phải việc”, hay để nguyên?</li>
+      <li>Có dùng Sửa / Xoá nhắc / Hoàn tác tất cả / Tạm dừng không? Có hỏi “AI đã làm gì với ảnh của mình?”</li>
     </ul>
-    <p><b>Cấm giải thích (Do not explain):</b> AI đã tự đặt nhắc, ba nhóm trong bản tin, nút “Đây là việc”, Hoàn tác tất cả, Tạm dừng tự tổng hợp.</p>
+    <p><b>Cấm giải thích (Do not explain):</b> việc AI đã tự đặt nhắc, ba nhóm trong bản tin, nhãn “Độ tự tin”, nút “Đây là việc”, Hoàn tác tất cả, Tạm dừng tự tổng hợp.</p>
   </template>
 </head>
 <body>
@@ -25,28 +25,176 @@
   <script>
     /*
      * OPTION C — BẢN TIN VIỆC BUỔI TỐI (tự trị cao, AI tự làm → người xem lại)
-     * Người phụ trách: Thành viên 3
-     * Quy tắc từ Chặng 3: Act khi độ tự tin cao (ảnh task), Ask khi thấp (ảnh bill),
-     * Don't Act: không xoá ảnh, không gửi tin, không mở link.
+     * Phụ trách: Trần Trung Kiên (Thành viên 3)
+     * Quyết định thiết kế (three-option-design-sheet.md › Chặng 3):
+     *  - Act khi độ tự tin cao (ảnh task): tự đặt nhắc. Ask khi thấp (ảnh bill): đưa vào "Cần bạn xác nhận".
+     *  - Don't Act: không xoá ảnh, không gửi tin, không mở link.
+     *  - Gom thành MỘT bản tin lúc 20:00 (batching) thay vì hỏi lúc đang vội.
+     *  - Cho kiểm tra lại cả ảnh AI đã bỏ qua (giảm rủi ro bỏ sót — lỗi tệ nhất của C).
      */
+    const F = window.FIXTURE;
+    const REMIND = ["20:00 hôm nay", "Sau 1 giờ", "07:30 sáng mai"];
+
+    function initModel(api) {
+      const ai = F.ai;
+      api.state.m = {
+        paused: false,
+        items: {
+          task: { status: "set", byAI: true, action: ai.task.action, to: ai.task.to, due: ai.task.due, time: ai.task.remindAt },
+          bill: { status: "pending" },
+          food: { status: "notTask" },
+        },
+      };
+    }
+    const clone = (o) => JSON.parse(JSON.stringify(o));
+
+    function itemCard(api, id, editing) {
+      const it = api.state.m.items[id], ai = F.ai[id], s = F.shots[id], E = api.esc;
+      const done = it.status === "done";
+      const head = `
+        <div class="row" style="align-items:flex-start;gap:10px">
+          <button class="shot-btn" data-act="open" data-id="${id}" data-log="Bản tin: mở ảnh ${id}" style="border:0;padding:0;background:none">${api.shot(id, { scale: 0.16 })}</button>
+          <div style="flex:1;min-width:0">
+            <p class="card-title">${done ? "✓ " : ""}${E(it.action || ai.action || "Ảnh lúc " + s.takenAt)}</p>
+            <div class="small muted">Ảnh ${E(s.takenAt)} · ${E(s.app)} ${it.byAI ? "· AI tự đặt" : "· bạn xác nhận"}</div>
+          </div>
+        </div>`;
+      if (editing) {
+        return `<div class="card" data-id="${id}">${head}
+          <label class="field"><span>Việc</span><input class="input" name="action" data-label="Việc" value="${E(it.action || "")}"></label>
+          <label class="field"><span>Cho</span><input class="input" name="to" data-label="Cho" value="${E(it.to || "")}"></label>
+          <label class="field"><span>Hạn</span><input class="input" name="due" data-label="Hạn" value="${E(it.due || "")}"></label>
+          <label class="field"><span>Nhắc lúc</span><select class="input" name="time" data-label="Nhắc lúc">${REMIND.map((r) => `<option ${r === it.time ? "selected" : ""}>${r}</option>`).join("")}</select></label>
+          <div class="row"><button class="btn btn-sm" data-act="cancel" data-id="${id}">Huỷ</button><span class="spacer"></span>
+            <button class="btn btn-sm btn-primary" data-act="save" data-id="${id}">Lưu</button></div></div>`;
+      }
+      return `<div class="card ${done ? "done" : ""}" data-id="${id}">${head}
+        <dl class="kv">${it.to ? `<dt>Cho</dt><dd>${E(it.to)}</dd>` : ""}${it.due ? `<dt>Hạn</dt><dd>${E(it.due)}${it.byAI && ai.dueSource ? `<br><small class="muted">${E(ai.dueSource)}</small>` : ""}</dd>` : ""}<dt>Nhắc lúc</dt><dd>${E(it.time)}</dd></dl>
+        ${ai.isTask ? `<div class="small"><b>Vì sao là việc:</b> ${E(ai.reason)}</div>${api.quote(id, ai.highlight)}${(ai.warnings || []).filter(() => id === "task").map((w) => `<div class="warn-line">⚠️ ${E(w)}</div>`).join("")}` : ""}
+        ${done ? "" : `<div class="row wrap" style="margin-top:10px">
+          <button class="btn btn-sm btn-primary" data-act="done" data-id="${id}">✓ Xong việc</button>
+          <button class="btn btn-sm" data-act="edit" data-id="${id}">✎ Sửa</button>
+          <button class="btn btn-sm btn-ghost" data-act="remove" data-id="${id}">Xoá nhắc</button></div>`}
+      </div>`;
+    }
+
+    function pendingCard(api, id) {
+      const ai = F.ai[id], s = F.shots[id], E = api.esc;
+      return `<div class="card warn" data-id="${id}">
+        <div class="row" style="align-items:flex-start;gap:10px">
+          <button data-act="open" data-id="${id}" data-log="Bản tin: mở ảnh ${id}" style="border:0;padding:0;background:none">${api.shot(id, { scale: 0.16 })}</button>
+          <div style="flex:1;min-width:0">
+            <div class="row"><p class="card-title" style="margin:0">${E(ai.action)}</p></div>
+            <span class="badge badge-low">Độ tự tin: Thấp</span>
+            <div class="small muted" style="margin-top:4px">Ảnh ${E(s.takenAt)} · ${E(s.app)} · AI chưa đặt nhắc</div>
+          </div>
+        </div>
+        <div class="small" style="margin-top:8px"><b>Vì sao AI hỏi:</b> ${E(ai.reason)}</div>
+        ${api.quote(id, ai.highlight)}
+        <div class="row" style="margin-top:6px">
+          <button class="btn btn-sm" data-act="notTask" data-id="${id}">Không phải việc</button><span class="spacer"></span>
+          <button class="btn btn-sm btn-primary" data-act="confirm" data-id="${id}">Đây là việc</button></div>
+      </div>`;
+    }
+
+    function notTaskRow(api, id) {
+      const ai = F.ai[id], s = F.shots[id], it = api.state.m.items[id], E = api.esc;
+      const why = it.status === "removed" ? "Bạn đã xoá nhắc." : (it.status === "notTask" && !ai.isTask ? ai.reason : "Bạn đã đánh dấu không phải việc.");
+      return `<div class="row" style="align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line)">
+        <button data-act="open" data-id="${id}" data-log="Bản tin: mở ảnh ${id}" style="border:0;padding:0;background:none">${api.shot(id, { scale: 0.12 })}</button>
+        <div style="flex:1;min-width:0"><b>${E(ai.label || ai.action)}</b>
+          <div class="small muted">Ảnh ${E(s.takenAt)} · ${E(s.app)}</div><div class="small">${E(why)}</div></div>
+        <button class="btn btn-sm" data-act="confirm" data-id="${id}">Đây là việc</button></div>`;
+    }
+
+    function digest(api, { editing = null, openFold = false } = {}) {
+      const m = api.state.m, E = api.esc;
+      const ids = Object.keys(m.items);
+      const set = ids.filter((id) => ["set", "done"].includes(m.items[id].status));
+      const pend = ids.filter((id) => m.items[id].status === "pending");
+      const no = ids.filter((id) => ["notTask", "removed"].includes(m.items[id].status));
+      api.setClock("20:00");
+      api.app.innerHTML = `
+        <div class="app-head"><button class="ah-back" data-log="Bản tin: quay lại">‹</button>
+          <div><div class="ah-title">✨ Bản tin việc chiều nay</div><div class="ah-sub">${E(F.day.today)} · 20:00</div></div></div>
+        <div class="screen-scroll">
+          <p style="margin:0 0 4px">AI đã xem <b>3 ảnh chụp màn hình</b> chiều nay và tự đặt <b>1 lời nhắc</b>. Kiểm tra lại bên dưới.</p>
+          <p class="small muted" style="margin:0">AI không xoá ảnh, không gửi tin, không mở link thay bạn. Lựa chọn của bạn chỉ áp dụng cho ảnh này.</p>
+
+          <div class="section-label">Đã đặt nhắc (${set.length})</div>
+          ${set.map((id) => itemCard(api, id, editing === id)).join("") || `<p class="small muted">Không có lời nhắc nào.</p>`}
+
+          ${pend.length ? `<div class="section-label">Cần bạn xác nhận (${pend.length})</div>${pend.map((id) => pendingCard(api, id)).join("")}` : ""}
+
+          <div class="section-label">Ảnh AI đã bỏ qua</div>
+          <details class="fold" ${openFold ? "open" : ""}><summary data-log="Bản tin: mở/đóng 'Không phải việc'">Không phải việc (${no.length})</summary>
+            <div class="fold-body">${no.map((id) => notTaskRow(api, id)).join("") || `<p class="small muted">Trống.</p>`}</div></details>
+
+          <div class="row wrap" style="margin-top:18px">
+            <button class="btn btn-sm" data-act="undoAll">↺ Hoàn tác tất cả việc AI đã tự làm</button>
+            <button class="btn btn-sm btn-ghost" data-act="pause">${m.paused ? "▶ Bật lại tự tổng hợp" : "⏸ Tạm dừng tự tổng hợp"}</button>
+          </div>
+        </div>`;
+      api.app.querySelector(".ah-back").onclick = () => api.home();
+      api.app.querySelectorAll("[data-act]").forEach((b) => (b.onclick = () => act(api, b.dataset.act, b.dataset.id)));
+    }
+
+    function act(api, what, id) {
+      const m = api.state.m;
+      const foldOpen = !!api.app.querySelector("details.fold[open]");
+      const redraw = (o = {}) => digest(api, { openFold: foldOpen, ...o });
+      const it = id && m.items[id];
+      const withUndo = (msg, fn) => { const snap = clone(m); fn(); redraw(); api.toast(msg, { undo: () => { api.state.m = snap; redraw(); } }); };
+      switch (what) {
+        case "open": return api.viewShot(id, { highlight: F.ai[id].highlight, onBack: () => redraw() });
+        case "edit": return redraw({ editing: id });
+        case "cancel": return redraw();
+        case "save": {
+          const card = api.app.querySelector(`.card[data-id="${id}"]`);
+          ["action", "to", "due", "time"].forEach((k) => (it[k] = card.querySelector(`[name="${k}"]`).value));
+          redraw(); return api.toast("Đã lưu thay đổi");
+        }
+        case "done": return withUndo("Đã đánh dấu xong việc", () => (it.status = "done"));
+        case "remove": return withUndo("Đã xoá nhắc. Ảnh vẫn ở trong thư viện.", () => (it.status = "removed"));
+        case "notTask": return withUndo("Đã đánh dấu không phải việc", () => (it.status = "notTask"));
+        case "confirm": {
+          const ai = F.ai[id];
+          return withUndo("Đã đặt nhắc 20:00 hôm nay", () => Object.assign(it, {
+            status: "set", byAI: false, time: "20:00 hôm nay",
+            action: ai.isTask ? ai.action.replace(/\?$/, "") : `Ảnh lúc ${F.shots[id].takenAt} · ${F.shots[id].app}`,
+            to: ai.isTask ? ai.to : "", due: ai.isTask && ai.due !== "Không rõ" ? ai.due : "",
+          }));
+        }
+        case "undoAll":
+          return withUndo("Đã hoàn tác mọi lời nhắc AI tự đặt hôm nay", () => {
+            Object.values(m.items).forEach((x) => { if (x.byAI && x.status === "set") x.status = "removed"; });
+          });
+        case "pause":
+          m.paused = !m.paused; redraw();
+          return api.toast(m.paused ? "Đã tạm dừng. AI sẽ không đọc ảnh mới." : "Đã bật lại tự tổng hợp.");
+      }
+    }
+
     Frame.init({
       option: "C",
 
-      onThumbClick(api) {
-        // C không yêu cầu thao tác ở t1. Bấm ảnh thu nhỏ chỉ mở xem ảnh như bình thường:
-        api.viewShot("task", { onBack: () => api.chatApp() });
-      },
+      // C không yêu cầu thao tác ở t1. Bấm ảnh thu nhỏ chỉ mở xem ảnh như bình thường.
+      onThumbClick(api) { api.viewShot("task", { onBack: () => api.chatApp() }); },
 
-      // 17:06: chỉ một thông báo nhỏ, tự biến mất, không cần bấm.
+      // 17:06 — chỉ một thông báo nhỏ tự biến mất, không có nút nào.
       t1(api) {
-        // TODO (Thành viên 3): ví dụ api.toast("Đã ghi nhận. Tổng hợp việc lúc 20:00.", { ms: 3500 });
-        api.layer.insertAdjacentHTML("beforeend",
-          `<div class="card" style="position:absolute;left:14px;right:14px;bottom:200px">⚙️ Option C · màn hình t₁ đang dựng</div>`);
+        initModel(api);
+        setTimeout(() => { if (api.scene === "t1") api.toast("✨ Đã ghi nhận. Tổng hợp việc lúc 20:00.", { ms: 3500 }); }, 600);
       },
 
-      // 20:00: thông báo "Bản tin việc" → mở màn hình bản tin (3 nhóm: Đã đặt nhắc / Cần xác nhận / Không phải việc).
+      // 20:00 — một thông báo bản tin duy nhất.
       t2(api) {
-        // TODO (Thành viên 3): api.addLockNotification({ title: "Bản tin việc chiều nay", body: "…", onOpen: () => renderDigest(api) });
+        api.addLockNotification({
+          app: "Ảnh", icon: "✨", time: "bây giờ",
+          title: "Bản tin việc chiều nay",
+          body: "AI đã tự đặt 1 lời nhắc · 1 mục cần bạn xác nhận",
+          onOpen: () => digest(api),
+        });
       },
     });
   </script>

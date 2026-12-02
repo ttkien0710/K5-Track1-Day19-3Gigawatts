@@ -13,9 +13,9 @@ Mở `index.html` bằng trình duyệt (không cần cài gì, không có backe
 ```
 prototype/
 ├── index.html        Trang đầu: tình huống, nhiệm vụ, chọn người thử
-├── option-a.html     Option A · Tự ghim việc        (Thành viên 1 dựng)
-├── option-b.html     Option B · Thẻ gợi ý việc      (Thành viên 2 dựng)
-├── option-c.html     Option C · Bản tin việc buổi tối (Thành viên 3 dựng)
+├── option-a.html     Option A · Tự ghim việc        (phụ trách: Đào Ngọc Hân)
+├── option-b.html     Option B · Thẻ gợi ý việc      (phụ trách: Vũ Quốc Đạt)
+├── option-c.html     Option C · Bản tin việc buổi tối (phụ trách: Trần Trung Kiên)
 └── shared/           ← PHẦN 70% DÙNG CHUNG — sửa ở đây là sửa cho cả 3
     ├── fixture.js    Dữ liệu mẫu: 3 ảnh chụp, kết quả AI dựng sẵn, lời dẫn từng cảnh
     ├── frame.js      Luồng cảnh, điện thoại, thư viện ảnh, màn hình khoá, nhật ký thao tác

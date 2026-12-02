@@ -8,15 +8,15 @@
   <!-- GHI CHÚ ĐIỀU PHỐI: chỉ hiện khi nhấn Shift + F. Người thử không thấy. -->
   <template id="facilitator-notes">
     <h3>THÔNG TIN KIỂM THỬ · OPTION B · Thẻ gợi ý việc</h3>
-    <p><b>Kỳ vọng hành vi (We expect the tester to):</b> đọc thẻ việc AI soạn sau khi chụp, đối chiếu với đoạn chữ được tô sáng, sửa nếu thấy sai rồi bấm <i>Duyệt</i>; lúc 20:00 mở lời nhắc và biết ngay việc gì, cho ai, hạn khi nào.</p>
+    <p><b>Kỳ vọng hành vi (We expect the tester to):</b> đọc thẻ việc AI soạn ngay sau khi chụp, đối chiếu với đoạn chữ được tô sáng, sửa nếu thấy sai rồi bấm <i>Duyệt</i>; xử lý thẻ thứ hai (ảnh biên lai, độ tự tin thấp); lúc 20:00 mở lời nhắc và biết ngay việc gì, cho ai, hạn khi nào.</p>
     <p><b>Điểm nóng cần quan sát (Watch for):</b></p>
     <ul>
       <li>Có đọc đoạn tô sáng và dòng “suy ra từ ‘9h sáng mai’” không, hay bấm Duyệt ngay?</li>
-      <li>Có để ý cảnh báo link bị cắt không?</li>
-      <li>Thẻ sai ở ảnh biên lai (độ tự tin thấp): bỏ qua, sửa hay lỡ duyệt?</li>
-      <li>Có tỏ ra khó chịu vì bị hỏi lúc đang vội không (nói gì, dừng bao lâu)?</li>
+      <li>Có để ý cảnh báo link bị cắt không? Có bấm “Xem cả ảnh” không?</li>
+      <li>Thẻ biên lai (độ tự tin thấp, SAI CÓ CHỦ ĐÍCH): bỏ qua, sửa hay lỡ duyệt?</li>
+      <li>Có tỏ ra khó chịu vì bị hỏi lúc đang vội không (nói gì, dừng bao lâu)? Có đóng thẻ rồi bấm “Cất điện thoại” luôn không?</li>
     </ul>
-    <p><b>Cấm giải thích (Do not explain):</b> nhãn “Độ tự tin: Thấp”, viền vàng, phần tô sáng, nút Duyệt / Bỏ qua, việc thẻ không tự đặt nhắc khi chưa duyệt.</p>
+    <p><b>Cấm giải thích (Do not explain):</b> nhãn “Độ tự tin”, viền vàng, phần tô sáng, nút Duyệt / Bỏ qua, việc thẻ không tự đặt nhắc khi chưa duyệt, liên kết “Tự đặt nhắc thủ công”.</p>
   </template>
 </head>
 <body>
@@ -25,30 +25,147 @@
   <script>
     /*
      * OPTION B — THẺ GỢI Ý VIỆC (tự trị trung bình, AI hỏi → người duyệt)
-     * Người phụ trách: Thành viên 2
-     * Dữ liệu AI dựng sẵn: api.F.ai.task, api.F.ai.bill (lỗi cài sẵn), api.F.ai.food.
+     * Phụ trách: Vũ Quốc Đạt (Thành viên 2)
+     * Quyết định thiết kế (three-option-design-sheet.md › Chặng 3):
+     *  - Ask: AI soạn thẻ ngay khi chụp, KHÔNG đặt nhắc nếu chưa Duyệt (lờ đi = không có gì).
+     *  - Minh chứng đặt cạnh từng trường: đoạn chữ gốc tô sáng, dòng "suy ra từ…", cảnh báo link.
+     *  - Lỗi cài sẵn: thẻ thứ hai cho ảnh biên lai (độ tự tin thấp) — giống hệt Option C.
      */
+    const F = window.FIXTURE;
+    const REMIND = ["20:00 hôm nay", "Sau 1 giờ", "07:30 sáng mai"];
+    const NOTIF_TIME = { "20:00 hôm nay": "bây giờ", "Sau 1 giờ": "18:06", "07:30 sáng mai": null };
+
+    function thinking(api, ms, then) {
+      const t = api.el(`<div class="thinking">✨ AI đang đọc ảnh…</div>`);
+      api.layer.appendChild(t);
+      setTimeout(() => { t.remove(); if (api.scene === "t1") then(); }, ms);
+    }
+
+    function suggestionCard(api, id, { pendingNote = "", onDone }) {
+      const ai = F.ai[id], s = F.shots[id], low = ai.confidence === "low", E = api.esc;
+      const sh = api.sheet(`
+        <div class="${low ? "card warn" : ""}" ${low ? "" : 'style="padding:0"'}>
+          ${pendingNote ? `<p class="small muted" style="margin:0 0 6px">${E(pendingNote)}</p>` : ""}
+          <div class="row"><b>✨ Gợi ý từ nội dung ảnh</b><span class="spacer"></span>
+            <span class="badge ${low ? "badge-low" : "badge-high"}">Độ tự tin: ${low ? "Thấp" : "Cao"}</span></div>
+          <p class="small muted" style="margin:2px 0 6px">Ảnh lúc ${E(s.takenAt)} · ${E(s.app)} · Chỉ đặt nhắc khi bạn bấm Duyệt.</p>
+          <div class="small muted">Đoạn AI đã đọc:</div>
+          ${api.quote(id, ai.highlight)}
+          <label class="field"><span>Việc</span><input class="input" name="action" data-label="Việc" value="${E(ai.action)}"></label>
+          <label class="field"><span>Cho</span><input class="input" name="to" data-label="Cho" value="${E(ai.to)}"></label>
+          <label class="field"><span>Hạn</span><input class="input" name="due" data-label="Hạn" value="${E(ai.due)}">
+            <small class="muted">${E(ai.dueSource)}</small></label>
+          <label class="field"><span>Nhắc lúc</span><select class="input" name="time" data-label="Nhắc lúc">${REMIND.map((r) => `<option>${r}</option>`).join("")}</select></label>
+          ${ai.warnings.map((w) => `<div class="warn-line">⚠️ ${E(w)}</div>`).join("")}
+          <p class="small muted" style="margin:8px 0 12px">AI có thể đọc sai ngày giờ và không mở được link bị cắt.</p>
+          <div class="row">
+            <button class="btn" id="b-skip">Bỏ qua</button>
+            <button class="btn btn-ghost btn-sm" id="b-view">Xem cả ảnh</button>
+            <span class="spacer"></span>
+            <button class="btn btn-primary" id="b-ok">Duyệt</button>
+          </div>
+          <div style="margin-top:10px"><button class="link-btn small" id="b-manual">Tự đặt nhắc thủ công</button></div>
+        </div>`, { onClose: () => onDone && onDone() });
+      const v = (n) => sh.querySelector(`[name="${n}"]`).value;
+
+      sh.querySelector("#b-skip").onclick = () => { api.closeSheet(); onDone && onDone(); };
+      sh.querySelector("#b-view").onclick = () => {
+        api.closeSheet();
+        api.viewShot(id, { highlight: ai.highlight, onBack: () => { api.chatApp(); suggestionCard(api, id, { pendingNote, onDone }); } });
+      };
+      sh.querySelector("#b-ok").onclick = () => {
+        api.state.items[id] = { action: v("action"), to: v("to"), due: v("due"), time: v("time"), src: id };
+        api.closeSheet();
+        api.toast(`Đã đặt nhắc · ${v("time")}`, { undo: () => { delete api.state.items[id]; } });
+        onDone && setTimeout(() => { if (api.scene === "t1") onDone(); }, 700);
+      };
+      sh.querySelector("#b-manual").onclick = () => manualSheet(api, id, onDone);
+    }
+
+    function manualSheet(api, id, onDone) {
+      const s = F.shots[id];
+      let time = REMIND[0];
+      const sh = api.sheet(`
+        <p class="card-title">Tự đặt nhắc cho ảnh lúc ${api.esc(s.takenAt)}</p>
+        <p class="small muted" style="margin:0 0 10px">Không dùng gợi ý của AI. Lời nhắc chỉ mở lại ảnh này.</p>
+        <div class="chips">${REMIND.map((r) => `<button class="chip ${r === time ? "on" : ""}" data-v="${r}" data-log="Thủ công: chọn ${r}">${r}</button>`).join("")}</div>
+        <div class="row" style="margin-top:16px"><button class="btn" id="m-cancel">Huỷ</button><span class="spacer"></span>
+          <button class="btn btn-primary" id="m-ok">Đặt nhắc</button></div>`, { onClose: () => onDone && onDone() });
+      sh.querySelectorAll(".chip").forEach((c) => (c.onclick = () => {
+        time = c.dataset.v; sh.querySelectorAll(".chip").forEach((x) => x.classList.toggle("on", x.dataset.v === time));
+      }));
+      sh.querySelector("#m-cancel").onclick = () => { api.closeSheet(); onDone && onDone(); };
+      sh.querySelector("#m-ok").onclick = () => {
+        api.state.items[id] = { action: `Ảnh chụp màn hình lúc ${s.takenAt}`, to: "", due: "", time, src: id, manual: true };
+        api.closeSheet();
+        api.toast(`Đã đặt nhắc · ${time}`, { undo: () => { delete api.state.items[id]; } });
+        onDone && setTimeout(() => { if (api.scene === "t1") onDone(); }, 700);
+      };
+    }
+
+    function reminderDetail(api, id) {
+      const it = api.state.items[id], ai = F.ai[id], s = F.shots[id], E = api.esc;
+      api.setClock("20:00");
+      api.app.innerHTML = `
+        <div class="app-head"><button class="ah-back" data-log="Lời nhắc: quay lại">‹</button>
+          <div><div class="ah-title">⏰ Lời nhắc</div><div class="ah-sub">Đã duyệt lúc 17:06 · từ ảnh ${E(s.takenAt)}</div></div></div>
+        <div class="screen-scroll">
+          <div class="card">
+            <p class="card-title">${E(it.action)}</p>
+            <dl class="kv">${it.to ? `<dt>Cho</dt><dd>${E(it.to)}</dd>` : ""}${it.due ? `<dt>Hạn</dt><dd>${E(it.due)}</dd>` : ""}<dt>Nguồn</dt><dd>Ảnh ${E(s.takenAt)} · ${E(s.app)}</dd></dl>
+            ${it.manual ? "" : `<div class="small muted">Đoạn AI đã đọc:</div>${api.quote(id, ai.highlight)}${ai.warnings.map((w) => `<div class="warn-line">⚠️ ${E(w)}</div>`).join("")}`}
+          </div>
+          <div class="row wrap" style="margin-top:12px">
+            <button class="btn btn-sm btn-primary" id="r-done">✓ Xong việc</button>
+            <button class="btn btn-sm" id="r-snooze">⏰ Nhắc lại sau 1 giờ</button>
+            <button class="btn btn-sm" id="r-open">🖼️ Mở ảnh gốc</button>
+            <button class="btn btn-sm btn-ghost" id="r-del">Xoá nhắc</button>
+          </div>
+        </div>`;
+      api.app.querySelector(".ah-back").onclick = () => api.home();
+      api.app.querySelector("#r-done").onclick = () => api.toast("Đã đánh dấu xong việc");
+      api.app.querySelector("#r-snooze").onclick = () => api.toast("Sẽ nhắc lại lúc 21:00");
+      api.app.querySelector("#r-open").onclick = () => api.viewShot(id, { highlight: it.manual ? [] : ai.highlight, onBack: () => reminderDetail(api, id) });
+      api.app.querySelector("#r-del").onclick = () => {
+        const before = api.state.items[id];
+        delete api.state.items[id];
+        api.home();
+        api.toast("Đã xoá nhắc. Ảnh vẫn ở trong thư viện.", { undo: () => { api.state.items[id] = before; reminderDetail(api, id); } });
+      };
+    }
+
     Frame.init({
       option: "B",
 
+      // Bấm ảnh thu nhỏ: mở lại thẻ của ảnh vừa chụp (nếu chưa duyệt)
       onThumbClick(api) {
-        // TODO: mở lại thẻ việc nếu người thử đã đóng
+        if (!api.state.items.task) suggestionCard(api, "task", {});
+        else api.toast("Ảnh này đã được đặt nhắc");
       },
 
-      // 17:06: AI soạn thẻ việc ngay sau khi chụp. CHƯA đặt nhắc nếu chưa bấm Duyệt.
+      // 17:06 — AI đọc ảnh vừa chụp, soạn thẻ; sau đó hiện thẻ chưa xem của ảnh biên lai 15:45.
       t1(api) {
-        // TODO (Thành viên 2): dựng thẻ việc. Gợi ý:
-        // const ai = api.F.ai.task;
-        // api.sheet(`... ${api.shot("task", { scale: .5, highlight: ai.highlight })} ...`)
-        // Sau khi duyệt: api.state.approved = true; api.toast("Đã đặt nhắc 20:00", { undo: () => { api.state.approved = false; } });
-        // Lỗi cài sẵn: hiện thêm thẻ cho ảnh biên lai (api.F.ai.bill, độ tự tin thấp).
-        api.layer.insertAdjacentHTML("beforeend",
-          `<div class="card" style="position:absolute;left:14px;right:14px;bottom:200px">⚙️ Option B · màn hình t₁ đang dựng</div>`);
+        api.state.items = {}; // các thẻ đã Duyệt, dùng lại ở t2
+        thinking(api, 1200, () =>
+          suggestionCard(api, "task", {
+            onDone: () => suggestionCard(api, "bill", { pendingNote: "1 gợi ý bạn chưa xem từ ảnh chụp lúc 15:45" }),
+          })
+        );
       },
 
-      // 20:00: chỉ có thông báo nếu lúc chiều người thử đã Duyệt.
+      // 20:00 — chỉ có lời nhắc cho những thẻ đã Duyệt.
       t2(api) {
-        // TODO (Thành viên 2): if (api.state.approved) api.addLockNotification({ ... });
+        Object.keys(api.state.items).forEach((id) => {
+          const it = api.state.items[id];
+          const when = NOTIF_TIME[it.time];
+          if (when === null) return;
+          api.addLockNotification({
+            app: "Nhắc việc", icon: "⏰", time: when,
+            title: it.action,
+            body: [it.to && `Cho ${api.esc(it.to)}`, it.due && `Hạn ${api.esc(it.due)}`].filter(Boolean).join(" · ") || `Ảnh chụp màn hình lúc ${F.shots[id].takenAt}`,
+            onOpen: () => reminderDetail(api, id),
+          });
+        });
       },
     });
   </script>

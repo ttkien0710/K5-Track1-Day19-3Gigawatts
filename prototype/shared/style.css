@@ -191,3 +191,20 @@ mark.hl { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 2p
 .fac-panel table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .fac-panel td, .fac-panel th { border-bottom: 1px solid #eee; padding: 3px 4px; text-align: left; vertical-align: top; }
 .fac-panel tr.gap td { background: #fef3c7; }
+
+/* ---------- Trích dẫn minh chứng, ô nhập, mục thu gọn (dùng chung) ---------- */
+.quote { background: var(--soft); border-left: 3px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-size: 14px; margin: 8px 0; }
+.quote .q-src { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+.input { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 14px; background: #fff; color: var(--ink); }
+.input:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
+.field { margin: 8px 0; }
+.field > span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+details.fold { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+details.fold > summary { cursor: pointer; padding: 12px 14px; font-weight: 600; list-style: none; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::before { content: "▸ "; color: var(--muted); }
+details.fold[open] > summary::before { content: "▾ "; }
+details.fold > .fold-body { padding: 0 14px 14px; }
+.thinking { position: absolute; left: 118px; bottom: 54px; z-index: 16; background: #1f2937; color: #fff; font-size: 13px; border-radius: 999px; padding: 6px 12px; }
+.card.done { opacity: .55; }
+.screen-scroll { padding: 14px; }
