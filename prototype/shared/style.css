@@ -193,7 +193,7 @@ mark.hl { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 2p
 .fac-panel tr.gap td { background: #fef3c7; }
 
 /* ---------- Trích dẫn minh chứng, ô nhập, mục thu gọn (dùng chung) ---------- */
-.quote { background: var(--soft); border-left: 3px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-size: 14px; margin: 8px 0; }
+.quote { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 14px; margin: 8px 0; }
 .quote .q-src { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
 .input { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 14px; background: #fff; color: var(--ink); }
 .input:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
