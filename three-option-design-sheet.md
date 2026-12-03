@@ -125,7 +125,7 @@ Option C áp dụng nguyên tắc mixed-initiative: **AI chỉ tự làm khi đ�
 | **1. Expectation**<br>*Người dùng hiểu năng lực và giới hạn bằng cách nào?* | Dòng phụ dưới nút: *“Nhắc lại ảnh này vào giờ bạn chọn. Ứng dụng không đọc nội dung ảnh.”* Người dùng hình dung đây là một **báo thức gắn vào ảnh**, không kỳ vọng hệ thống hiểu nội dung. | Tiêu đề thẻ: *“Gợi ý từ nội dung ảnh. Chỉ đặt nhắc khi bạn bấm Duyệt.”* Kèm một dòng nêu giới hạn: *“AI có thể đọc sai ngày giờ và không mở được link bị cắt.”* | Lúc chụp chỉ hiện **một thông báo nhỏ tự tắt, không cần bấm**: *“Đã ghi nhận. Tổng hợp việc lúc 20:00.”* Bản tin mở đầu: *“AI đã xem 3 ảnh chiều nay và tự đặt 1 lời nhắc. Kiểm tra lại bên dưới.”* Người dùng biết AI **đã làm gì** và **đã xem những gì**. |
 | **2. Role & Agency**<br>*Act / Ask / Don't Act ở thời điểm then chốt, vì sao?* | **Người dùng làm toàn bộ:** chọn ảnh, chọn loại việc, chọn giờ. Hệ thống chỉ hẹn giờ theo quy tắc cố định, **không suy luận**.<br>**Cái giá khi sai:** nếu người dùng quên ghim, mọi thứ quay về như hiện nay: ảnh vẫn nằm trong thư viện. | **Ask** khi đặt nhắc: hạn chót và người giao rất dễ đọc sai, mà một lời nhắc sai giờ sẽ làm hỏng chính việc người dùng cần làm.<br>**Act** chỉ ở khâu phân loại nội bộ; người dùng không thấy cho tới khi thẻ hiện ra.<br>**Don't Act:** xoá ảnh, gửi tin cho người giao, mở link.<br>**Cái giá khi sai:** thấy được ngay trên thẻ, sửa trước khi lưu. | **Act** khi AI tự tin cao (ảnh 1): tự tạo lời nhắc, vì lời nhắc **hoàn tác được và ít rủi ro**.<br>**Ask** khi AI tự tin thấp (ảnh 3, biên lai): xếp vào mục *Cần bạn xác nhận*, không tự đặt nhắc.<br>**Don't Act:** xoá ảnh, gửi tin, mở link, mọi thứ dính tới tiền.<br>**Cái giá khi sai:** *bỏ sót việc* là lỗi tệ nhất, vì người dùng đã tin AI nên không tự nhớ nữa. Do đó bản tin phải cho kiểm tra lại cả những ảnh AI đã bỏ qua. |
 | **3. Evidence & Uncertainty**<br>*Căn cứ và độ bất định được hiển thị thế nào?* | **Chính tấm ảnh là căn cứ:** lời nhắc kèm ảnh thu nhỏ, giờ chụp (17:06) và loại việc người dùng đã chọn.<br>Không có suy luận nên **không có gì bất định** cần hiển thị. | **Tô sáng trên ảnh gốc** những đoạn chữ AI đã dùng (*“gửi chị bảng ước lượng…”*, *“trước 9h sáng mai”*).<br>Ghi rõ chỗ suy luận: *“09:00 Thứ Năm 03/12, suy ra từ ‘9h sáng mai’”*.<br>⚠️ *“Không đọc được đầy đủ link.”*<br>Thẻ của ảnh biên lai có viền vàng và nhãn **“Độ tự tin: Thấp”**. | Mỗi việc trong bản tin có **ảnh thu nhỏ, đoạn chữ được tô sáng**, và dòng *“Vì sao là việc: có lời yêu cầu ‘gửi chị…’ và hạn chót ‘9h sáng mai’”*.<br>Chia 3 nhóm: **Đã đặt nhắc (1)** · **Cần bạn xác nhận (1)** có viền vàng · **Không phải việc (1)** thu gọn nhưng mở ra xem được. |
-| **4. Control & Recovery**<br>*Sửa, hoàn tác, dừng và đường thoát khi AI sai* | **Sửa:** đổi giờ hoặc loại việc. **Bỏ:** *Bỏ ghim*. **Hoãn:** *Nhắc lại sau 1 giờ*.<br>**Đường thoát:** ảnh không bị thay đổi gì và vẫn nằm trong thư viện như bình thường. | **Xem trước** cả thẻ trước khi lưu. **Sửa ngay trên thẻ** từng mục (việc, hạn, người giao). **Duyệt** hoặc **Bỏ qua**; bỏ qua không có hậu quả gì, và nếu người dùng lờ thẻ đi thì hệ thống **không tự đặt nhắc**.<br>Sau khi duyệt, hiện thông báo *“Đã đặt nhắc · Hoàn tác”* trong 5 giây.<br>**Đường thoát:** liên kết *“Tự đặt nhắc thủ công”*; ảnh vẫn giữ nguyên. | **Sửa** hoặc **xoá** từng lời nhắc; **Hoàn tác tất cả** những gì AI đã tự làm trong ngày.<br>Ở nhóm “Không phải việc” có nút *“Đây là việc”*.<br>**Dừng:** *“Tạm dừng tự tổng hợp”*.<br>**Đường thoát:** tắt tính năng thì thư viện ảnh trở lại bình thường; **không ảnh nào bị xoá hay chỉnh sửa**. |
+| **4. Control & Recovery**<br>*Sửa, hoàn tác, dừng và đường thoát khi AI sai* | **Sửa:** đổi giờ hoặc loại việc. **Bỏ:** *Bỏ ghim*. **Hoãn:** *Nhắc lại…* (tự chọn giờ mới).<br>**Đường thoát:** ảnh không bị thay đổi gì và vẫn nằm trong thư viện như bình thường. | **Xem trước** cả thẻ trước khi lưu. **Sửa ngay trên thẻ** từng mục (việc, hạn, người giao). **Duyệt** hoặc **Bỏ qua**; bỏ qua không có hậu quả gì, và nếu người dùng lờ thẻ đi thì hệ thống **không tự đặt nhắc**.<br>Sau khi duyệt, hiện thông báo *“Đã đặt nhắc · Hoàn tác”* trong 5 giây.<br>**Đường thoát:** sửa mọi ô trên thẻ, kể cả *Đổi giờ* (chính xác tới từng phút); hoặc *Bỏ qua*, bấm ra ngoài để thu thẻ lại, bấm ảnh thu nhỏ để mở lại; ảnh vẫn giữ nguyên. Thẻ thứ hai chỉ hiện sau khi thẻ đầu đã được *Duyệt* hoặc *Bỏ qua*. | **Sửa** hoặc **xoá** từng lời nhắc; **Hoàn tác tất cả** những gì AI đã tự làm trong ngày.<br>Ở nhóm “Không phải việc” có nút *“Đây là việc”*.<br>**Dừng:** *“Tạm dừng tự tổng hợp”*.<br>**Đường thoát:** tắt tính năng thì thư viện ảnh trở lại bình thường; **không ảnh nào bị xoá hay chỉnh sửa**. |
 
 ### 3.3. Rà soát Dữ liệu và Phản hồi
 
@@ -146,3 +146,134 @@ Option C áp dụng nguyên tắc mixed-initiative: **AI chỉ tự làm khi đ�
 | AI có tự thực hiện hành động quan trọng (xoá, gửi, tiền) không | — | Không | Không |
 
 **Lưu ý khi kiểm thử:** những câu nêu giới hạn và tiêu đề ở trụ cột 1 là **câu chữ hiển thị thật trên prototype**. Người điều phối **không giải thích lại**; nếu người thử hiểu sai thì ghi vào mục *Misunderstanding*.
+
+---
+
+## Chặng 4 — Ba micro-prototype sẵn sàng kiểm thử
+
+Mã nguồn: [`prototype/`](./prototype/) · Cách chạy và link: [prototype-link.md](./prototype-link.md) · Hướng dẫn cho người dựng: [prototype/README.md](./prototype/README.md)
+
+### 4.1. Ba trạng thái màn hình
+
+| Trạng thái theo đề | Option A | Option B | Option C |
+| :--- | :--- | :--- | :--- |
+| **Màn hình 1 — Common Context** | *Giống hệt nhau:* 17:06, nhóm chat “Website Hoa Sen – Khách hàng”, người thử bấm 📸 *Chụp màn hình*. | ← | ← |
+| **Màn hình 2 — Critical Interaction** | $t_1$: nút **📌 Ghim việc** cạnh ảnh vừa chụp → bảng chọn loại việc và giờ nhắc (*Nhắc tôi sau* / *Vào lúc*, chính xác tới từng phút; mặc định 20:00 hôm nay). | $t_1$: *“AI đang đọc ảnh…”* → **thẻ việc** có đoạn chữ gốc tô sáng, các ô sửa được, giờ nhắc AI đề xuất kèm nút *Đổi giờ* → **thẻ biên lai** (độ tự tin thấp, lỗi cài sẵn). | $t_1$: chỉ một thông báo nhỏ tự biến mất. $t_2$: **bản tin** 3 nhóm (Đã đặt nhắc / Cần bạn xác nhận / Không phải việc). |
+| **Màn hình 3 — Result / User Decision** | $t_2$: thông báo → màn hình lời nhắc: *Xong việc (↺ Chưa xong) · Nhắc lại… · Sửa · Bỏ ghim*. | $t_2$: thông báo cho từng thẻ đã duyệt → lời nhắc kèm minh chứng: *Xong việc (↺ Chưa xong) · Nhắc lại… · Mở ảnh gốc · Xoá nhắc*. | Ngay trong bản tin: *Xong việc · Sửa (kể cả giờ nhắc) · Xoá nhắc · Đây là việc / Không phải việc · Hoàn tác tất cả · Tạm dừng tự tổng hợp*. |
+
+**Thời gian mô phỏng (giống hệt ở cả 3 option):** đồng hồ điện thoại chạy từ 17:06 theo giây thật khi điện thoại đang trên tay. Bấm *Cất điện thoại* thì thời gian nhảy thẳng tới **lời nhắc gần nhất** đã đặt (ví dụ 17:07 đặt *Nhắc tôi sau 17 phút* → cầm điện thoại lên lúc 17:24, trên đường về); nếu không có lời nhắc nào sớm hơn thì tới **20:00** ở nhà. Ở $t_2$, nếu còn lời nhắc phía sau, người thử có thể *Cất điện thoại, đợi tới …*. Cách này giữ nguyên hệ quả của lựa chọn giờ: hẹn sớm thì bị nhắc lúc đang trên đường, hẹn sáng mai thì 20:00 không có gì.
+
+Ở cả 3 option, người thử luôn có **đường thoát chung**: *Mở khoá* → mở **Ảnh**, **Zalo** (tin nhắn mới hiện theo giờ mô phỏng), **Nhắc** (mọi lời nhắc đã đặt) hoặc **Ngân hàng** để tự tìm lại như hiện nay. Mọi nút trên điện thoại mô phỏng đều có tác dụng.
+
+### 4.2. Kiểm tra quy tắc 70/30
+
+| Phần | Nằm ở | Dùng chung cho A/B/C? |
+| :--- | :--- | :---: |
+| Tình huống, nhiệm vụ, lời dẫn từng cảnh, 3 ảnh mẫu, kết quả AI dựng sẵn | [`shared/fixture.js`](./prototype/shared/fixture.js) | ✅ |
+| Luồng cảnh, đồng hồ mô phỏng, sổ lời nhắc, bộ chọn giờ, điện thoại (màn hình khoá, màn hình chính, Ảnh, Zalo, Lịch, Nhắc, TikTok, Ngân hàng), nút làm lại, nhật ký thao tác | [`shared/frame.js`](./prototype/shared/frame.js) | ✅ |
+| Màu, chữ, nút, thẻ, nhãn độ tự tin, tô sáng, bottom sheet, toast | [`shared/style.css`](./prototype/shared/style.css) | ✅ |
+| Trang đầu, thứ tự luân phiên | [`index.html`](./prototype/index.html) | ✅ |
+| **Chỉ** hai khoảnh khắc $t_1$ và $t_2$ | `option-a.html` · `option-b.html` · `option-c.html` | ❌ (30% khác biệt) |
+
+Không option nào có màu, phông chữ hay kiểu nút riêng. Ba option đã được chụp màn hình đặt cạnh nhau để kiểm tra độ chăm chút tương đương.
+
+### 4.3. Definition of Test-Ready
+
+| Tiêu chí của đề | Cách prototype đáp ứng | Trạng thái |
+| :--- | :--- | :---: |
+| **Tự vận hành** | Cột trái luôn có lời dẫn và **một** nút đi tiếp chính cho mỗi cảnh (ở $t_2$ có thêm nút *đợi tới lời nhắc kế tiếp* nếu còn); mọi nút trên điện thoại đều có tác dụng; người thử không cần ai thuyết minh. | ✅ chạy thử tự động · ☐ thử chéo bởi thành viên |
+| **Bắt đầu từ xuất phát điểm chung** | Cả 3 option đi qua cùng cảnh 17:06 và cùng 3 ảnh mẫu. | ✅ |
+| **Nội dung chân thực** | Tin nhắn giao việc phỏng theo ca `P02` và `P03` Ngày 17 (quản lý giao việc, yêu cầu khách hàng trong nhóm chat), không dùng Lorem Ipsum. | ✅ |
+| **Điểm phục hồi nhìn thấy được** | A: Huỷ, Sửa, Bỏ ghim, Hoàn tác. B: Bỏ qua, sửa ngay trên thẻ (kể cả Đổi giờ), Hoàn tác, Xoá nhắc. C: Sửa, Xoá nhắc, Không phải việc / Đây là việc, Hoàn tác tất cả, Tạm dừng. | ✅ |
+| **Đường quay về xuất phát điểm** | Nút *↺ Làm lại phương án này* và *⌂ Trang đầu* luôn ở thanh trên cùng. | ✅ |
+| **Link mở công khai** | GitHub Pages của repo này. | ☐ chờ bật Pages |
+
+### 4.4. Prototype Annotation (ghi chú điều phối)
+
+Bản dưới đây trùng với ghi chú nằm trong từng file prototype (nhấn **Shift + F** khi đang chạy để xem; người thử không thấy).
+
+**OPTION A — Tự ghim việc**
+- **Kỳ vọng hành vi:** bấm *📌 Ghim việc* (hoặc ảnh thu nhỏ) ngay sau khi chụp, chọn loại việc và giờ nhắc rồi bấm *Ghim*; khi lời nhắc đến, bấm thông báo, mở lại ảnh và tự đọc ra việc, người giao, hạn chót.
+- **Điểm nóng cần quan sát:** có ghim không hay bấm *Cất điện thoại* luôn; có chọn loại việc không; giữ giờ mặc định 20:00 hay tự chọn *Nhắc tôi sau* / *Vào lúc*, nhập bao nhiêu; nếu hẹn sớm (đang trên đường về) thì dùng *Nhắc lại…* hay *Xong việc*; nếu hẹn sáng mai thì lúc 20:00 không có thông báo, người thử phản ứng ra sao; có tự đọc ra hạn “9h sáng mai” trong ảnh không; nếu không ghim, có tự mở Ảnh hoặc Zalo không.
+- **Cấm giải thích:** nút *Ghim việc*, dòng “Ứng dụng không đọc nội dung ảnh”, bộ chọn giờ, loại việc, *Nhắc lại* / *Bỏ ghim*, nút *Cất điện thoại, đợi tới…*.
+
+**OPTION B — Thẻ gợi ý việc**
+- **Kỳ vọng hành vi:** đọc thẻ việc, đối chiếu đoạn tô sáng, sửa nếu sai (kể cả *Đổi giờ*) rồi *Duyệt*; xử lý thẻ biên lai; khi lời nhắc đến, mở ra và biết ngay việc gì, cho ai, hạn khi nào.
+- **Điểm nóng cần quan sát:** có đọc đoạn tô sáng và dòng “suy ra từ ‘9h sáng mai’” không hay *Duyệt* ngay; giữ giờ AI đề xuất hay *Đổi giờ*; có để ý cảnh báo link không; thẻ biên lai (sai có chủ đích) bị bỏ qua, sửa hay lỡ duyệt; có tỏ ra khó chịu vì bị hỏi lúc đang vội không.
+- **Cấm giải thích:** nhãn “Độ tự tin”, viền vàng, phần tô sáng, *Duyệt* / *Bỏ qua* / *Đổi giờ*, việc thẻ không tự đặt nhắc khi chưa duyệt, cách mở lại thẻ đã thu (bấm ảnh thu nhỏ), nút *Cất điện thoại, đợi tới…*.
+
+**OPTION C — Bản tin việc buổi tối**
+- **Kỳ vọng hành vi:** lúc 17:06 không phải làm gì; lúc 20:00 mở bản tin, kiểm tra lời nhắc AI đã tự đặt, xử lý mục *Cần bạn xác nhận* (biên lai, sai có chủ đích) và biết ngay việc cần làm.
+- **Điểm nóng cần quan sát:** lúc 17:06 có đọc thông báo nhỏ, có tìm cách “làm gì đó” với ảnh (bấm ảnh thu nhỏ, mở app Nhắc) không; lúc 20:00 có mở nhóm *Không phải việc* để kiểm tra AI có bỏ sót không; mục biên lai được xử lý thế nào; có dùng Sửa (đổi giờ nhắc) / Xoá nhắc / Hoàn tác tất cả / Tạm dừng không; có hỏi “AI đã làm gì với ảnh của mình?”.
+- **Cấm giải thích:** việc AI đã tự đặt nhắc, ba nhóm trong bản tin, nhãn “Độ tự tin”, *Đây là việc*, *Hoàn tác tất cả*, *Tạm dừng tự tổng hợp*, bộ chọn giờ, nút *Cất điện thoại, đợi tới…*.
+
+> **Gate 4 — Test-ready:** ✅ đi được trọn A/B/C và quay về trang đầu mà không cần giải thích (đã chạy thử tự động mọi nhánh chính) · ☐ thành viên bấm thử chéo (phút 65–75: Hân thử B và C, Đạt thử A và C, Kiên thử A và B) · ☐ bật GitHub Pages và mở được link công khai.
+
+---
+
+## Chặng 5 — Kịch bản thử nghiệm và tiêu điểm quan sát
+
+### 5.1. Phân công và thứ tự luân phiên
+
+| Người điều phối | Người thử (đã phỏng vấn Ngày 17) | Chọn trên trang đầu | Thứ tự thử | Phiếu ghi |
+| :--- | :--- | :---: | :---: | :--- |
+| Đào Ngọc Hân (`2A202603779`) | `P01` | Người thử 1 | A → B → C | [prototype-feedback-2A202603779.md](./prototype-feedback-2A202603779.md) |
+| Vũ Quốc Đạt (`2A202603515`) | `P02` | Người thử 2 | B → C → A | [prototype-feedback-2A202603515.md](./prototype-feedback-2A202603515.md) |
+| Trần Trung Kiên (`2A202604014`) | `P03` | Người thử 3 | C → A → B | [prototype-feedback-2A202604014.md](./prototype-feedback-2A202604014.md) |
+
+**Vì sao xoay vòng:** cả 3 option dùng chung một tin nhắn mẫu, nên từ option thứ hai trở đi người thử **đã biết nội dung việc**. Xoay vòng để mỗi option đều được thử đầu tiên đúng một lần. Khi tổng hợp, câu trả lời của **option đầu tiên** mới phản ánh “nhớ lại từ đầu”.
+
+### 5.2. Kịch bản 20 phút (giống nhau cho cả 3 người điều phối)
+
+| Phút | Việc | Lời nói / hành động |
+| :---: | :--- | :--- |
+| **0–2** | **Mở đầu** | *“Chào bạn, hôm nay nhóm mình đang thử nghiệm ba phương án thiết kế giao diện tương tác Người – AI khác nhau, hoàn toàn không phải đang kiểm tra năng lực của bạn. Trong buổi này không có câu trả lời nào là đúng hay sai cả. Bạn cứ thoải mái tự do thao tác và nói to những gì mình đang suy nghĩ; mình sẽ chỉ ngồi quan sát và hạn chế tối đa việc can thiệp hay hướng dẫn để xem giao diện có tự thân giải thích được hay không nhé.”* Thêm một câu: *“Trang thử chỉ ghi lại các nút bạn bấm để nhóm xem lại, không ghi âm, không ghi hình. Bạn đồng ý chứ?”* |
+| | **Câu hỏi bối cảnh** *(Relevant Context Question)* | *“Gần đây bạn có từng gặp khó khăn khi muốn làm tiếp một việc mà bạn đã lưu lại vội lúc đang bận không?”* Nếu có: *“Lần gần nhất là chuyện gì?”* Dừng ở đây, không hỏi thêm, không quá 2 phút. |
+| **2–14** | **Nhiệm vụ** *(Outcome Task)*, đọc một lần | *“Trong tình huống này, bạn hãy thử sử dụng từng phương án thiết kế để giữ lại việc trong tin nhắn khi bạn đang vội, và đến 20:00 ở nhà thì biết chính xác mình cần làm việc gì, cho ai và trước mấy giờ.”* Chọn đúng *Người thử* trên trang đầu, đưa chuột cho người thử, rồi **im lặng quan sát**. Khoảng 4 phút mỗi option. |
+| | **Sau mỗi option** (1 câu) | *“Bây giờ bạn sẽ làm gì tiếp theo?”* Ghi lại người thử có nêu đúng **việc**, **người giao**, **hạn** hay không. |
+| **14–18** | **Câu hỏi so sánh** | Màn hình cuối đã nhắc lại 3 option theo thứ tự vừa thử. Hỏi đúng 3 câu của đề: (1) *“Đặt mình vào tình huống công việc thực tế này, bạn sẽ chọn sử dụng Option A, Option B hay Option C? Vì sao bạn lại đưa ra lựa chọn đó?”* (2) *“Ở phương án bạn vừa chọn, bạn muốn tự tay mình làm khâu nào nhất và bạn sẵn lòng giao khoán cho AI tự động làm khâu nào?”* (3) *“Điểm nào ở phương án bạn vừa chọn khiến bạn vẫn cảm thấy lấn cấn, lo lắng hoặc chưa thực sự thoải mái?”* Chỉ hỏi bồi: *“Vì sao?”*, *“Cụ thể là chỗ nào?”* |
+| **18–20** | **Hoàn thiện phiếu ghi** | Nhấn **Shift + F** → *Sao chép nhật ký (TSV)* → dán vào phụ lục phiếu ghi. Ghi ngay 4 tầng tư duy trước khi quên. |
+
+**Vì sao chọn cách hỏi này** ([NN/g](https://www.nngroup.com/articles/task-scenarios-usability-testing/), [NN/g](https://www.nngroup.com/articles/better-usability-tasks/)):
+- Câu hỏi bối cảnh **không nhắc** tới “chụp màn hình”, “nhắc việc” hay “AI”, để người thử không đoán được nhóm muốn nghe gì. Cả 3 người được hỏi cùng một câu.
+- Nhiệm vụ nêu **đích đến** (biết việc gì, cho ai, trước mấy giờ) mà **không chứa từ ngữ trên giao diện**. Người điều phối **không nói** các từ: *ghim, duyệt, bản tin, thẻ, nhắc, AI tự…, tự động, thông minh*.
+- Nhiệm vụ chỉ có **một tiêu chí thành công**, nên kết quả dễ đối chiếu giữa 3 option.
+- Câu hỏi sau mỗi option đo **kết quả** (người thử có biết cần làm gì không) chứ không đo cảm xúc. Không hỏi *“Bạn có thích không?”*.
+
+**Lưu ý với `P01` và `P03`:** ở Ngày 17, cả hai chưa từng gặp hậu quả khi quên ảnh chụp. Nếu câu hỏi bối cảnh cũng cho câu trả lời “không”, buổi thử với họ vẫn tiến hành nhưng **chỉ dùng để tìm chỗ tương tác bị gãy**, không dùng để nói giải pháp có giá trị.
+
+### 5.3. Observation Focus — 7 hành vi, gắn vào prototype này
+
+| Hành vi | Nhìn vào đâu ở A / B / C | Nhật ký thao tác hỗ trợ gì |
+| :--- | :--- | :--- |
+| **First Action** | Ngay sau khi chụp: A bấm *Ghim việc* hay *Cất điện thoại*? B đọc thẻ hay đóng thẻ? C bấm ảnh thu nhỏ hay đi luôn? | Dòng thao tác đầu tiên sau “vào cảnh: t1”. |
+| **Hesitation** | Dừng trên bảng chọn giờ (A), trên đoạn tô sáng hoặc ô *Hạn* (B), trước ba nhóm của bản tin (C). | Dòng tô vàng = dừng ≥ 3 giây trước thao tác đó. **Phải đối chiếu với điều mắt thấy.** |
+| **Evidence Read / Ignored** | B: có bấm *Xem cả ảnh*, có đọc dòng “suy ra từ…”, cảnh báo link? C: có mở ảnh, có đọc *Vì sao là việc*? | *“Xem cả ảnh”*, *“Bản tin: mở ảnh …”*. Việc **đọc** thì không có trong nhật ký, chỉ quan sát được bằng mắt. |
+| **Misunderstanding** | Tưởng A có đọc nội dung ảnh; tưởng B đã tự đặt nhắc khi chưa duyệt; tưởng C đã xoá ảnh “không phải việc”. | *“(bấm vào vùng không phải nút)”* thường là dấu hiệu người thử nghĩ chỗ đó bấm được. |
+| **Help Needed** | Đếm số lần quay sang hỏi; ghi nguyên văn câu hỏi. Đáp bằng câu hỏi dội ngược. | Không có. |
+| **Correction / Recovery** | Lỗi cài sẵn ở ảnh biên lai: B có *Bỏ qua* hay lỡ *Duyệt*? C có bấm *Không phải việc*, hay *Đây là việc*, hay để nguyên? Có dùng *Hoàn tác*, *Sửa*, *Xoá nhắc* không? | Các dòng *Duyệt*, *Bỏ qua*, *Sửa “Hạn” → …*, *Toast: Hoàn tác*. |
+| **Selected Option & Trade-offs** | Câu trả lời 3 câu so sánh, ghi nguyên văn, đặc biệt là điều người thử **chấp nhận hy sinh**. | Không có. |
+
+**Câu cứu hộ khi người thử bế tắc** (dùng đúng nguyên văn): *“Bạn cứ thoải mái nói to ra những suy nghĩ đang xuất hiện trong đầu mình nhé.”* · *“Bạn dự định sẽ làm gì tiếp theo trên màn hình này?”* · *“Theo cảm nhận của bạn, hệ thống này nên phản hồi như thế nào thì bạn sẽ thấy yên tâm nhất?”*. Khi bị hỏi *“Cái này hoạt động thế nào?”*: *“Theo bạn, tính năng này nên hoạt động như thế nào là hợp lý nhất?”*
+
+### 5.4. Dự đoán của nhóm trước khi thử
+
+Nhóm ghi dự đoán **trước** buổi thử để khi tổng hợp không “nhìn đâu cũng thấy điều mình muốn thấy”. Đây là **dự đoán**, không phải kết quả. Sau buổi thử, mỗi phiếu ghi đối chiếu đúng / sai / không quan sát được.
+
+| # | Dự đoán | Quan sát nào cho thấy dự đoán **đúng** | Quan sát nào cho thấy dự đoán **sai** |
+| :---: | :--- | :--- | :--- |
+| **D1** | Lúc đang vội, người thử **không ghim** ở A mà bấm *Cất điện thoại* luôn. | Không có thao tác *Ghim* trước *Cất điện thoại*. | Người thử ghim ngay, mất ≤ 2 chạm. |
+| **D2** | Ở B, người thử **bấm Duyệt mà không đọc** đoạn tô sáng. | *Duyệt* xuất hiện < 3 giây sau khi thẻ hiện; không nhìn xuống đoạn tô sáng. | Người thử đọc, nói ra hạn chót hoặc sửa một ô trước khi duyệt. |
+| **D3** | Lỗi ở ảnh biên lai **bị lỡ duyệt ở B nhiều hơn** bị xác nhận nhầm ở C, vì B hỏi lúc đang vội. | B: *Duyệt* thẻ biên lai; C: *Không phải việc*. | Ngược lại, hoặc cả hai đều bắt được lỗi. |
+| **D4** | Ở C, người thử **muốn biết AI đã làm gì** với ảnh của mình. | Mở nhóm *Không phải việc*, mở ảnh, hoặc hỏi người điều phối. | Đọc dòng đầu rồi bấm *Xong việc* luôn. |
+| **D5** | Các nút điều chỉnh ít nổi bật (*Đổi giờ* ở B, *Tạm dừng* ở C) **không được dùng**: người thử giữ giờ AI đề xuất. | Không có các dòng này trong nhật ký. | Có người dùng và nói lý do. |
+
+Nhóm duyệt bảng dự đoán trước buổi thử: ☐ Hân · ☐ Đạt · ☐ Kiên
+
+### 5.5. Checklist trước khi gọi người thử vào
+
+- [ ] Mở link prototype trên máy dùng để thử (Chrome hoặc Edge, cửa sổ rộng ≥ 1000 px, zoom 100%).
+- [ ] Trang đầu: chọn đúng **Người thử 1 / 2 / 3** theo bảng 5.1 (đổi người thử sẽ xoá nhật ký cũ).
+- [ ] Tự chạy một lượt trọn A/B/C, rồi về trang đầu bấm *Xoá nhật ký trước khi bắt đầu phiên thật*.
+- [ ] Tắt thông báo của máy; mở sẵn phiếu ghi của mình trên điện thoại hoặc giấy.
+- [ ] Không mở bảng Shift + F khi người thử đang nhìn màn hình.
