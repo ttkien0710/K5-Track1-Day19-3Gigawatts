@@ -58,8 +58,8 @@
         const key = `c-${id}`;
         if (it.status === "set" && it.at !== m.digestAt) {
           api.setReminder({
-            key, at: it.at, status: "active", app: "Ảnh", icon: "✨", title: it.action,
-            body: [it.to && `Cho ${it.to}`, it.due && `Hạn ${it.due}`].filter(Boolean).join(" · ") || "Từ bản tin việc chiều nay",
+            key, at: it.at, status: "active", app: "Nhắc việc", icon: "⏰", title: it.action,
+            body: ["Giờ bạn đã chọn", it.to && `Cho ${it.to}`, it.due && `Hạn ${it.due}`].filter(Boolean).join(" · "),
             onOpen: () => digest(api),
           });
         } else if (api.getReminder(key)) api.removeReminder(key);
@@ -74,7 +74,7 @@
           <button class="shot-btn" data-act="open" data-id="${id}" data-log="Bản tin: mở ảnh ${id}" style="border:0;padding:0;background:none">${api.shot(id, { scale: 0.16 })}</button>
           <div style="flex:1;min-width:0">
             <p class="card-title">${done ? "✓ " : ""}${E(it.action || ai.action || "Ảnh lúc " + s.takenAt)}</p>
-            <div class="small muted">Ảnh ${E(s.takenAt)} · ${E(s.app)} ${it.byAI ? "· AI tự đặt" : "· bạn xác nhận"}</div>
+            <div class="small muted">Ảnh ${E(s.takenAt)} · ${E(s.app)} ${!it.byAI ? "· bạn xác nhận" : it.edited ? "· AI đặt, bạn đã sửa" : "· AI tự đặt"}</div>
           </div>
         </div>`;
       if (editing) {
@@ -127,6 +127,18 @@
         <button class="btn btn-sm" data-act="confirm" data-id="${id}">Đây là việc</button></div>`;
     }
 
+    /** Câu mở đầu bản tin: AI đã làm gì, và người dùng đã thay đổi gì sau đó (không để câu "AI đã tự đặt" đứng một mình khi lời nhắc đã thành của người dùng). */
+    function aiSummary(api, m) {
+      const items = Object.values(m.items), ai = items.filter((x) => x.byAI);
+      const head = `AI đã xem <b>${items.length} ảnh chụp màn hình</b> chiều nay và tự đặt <b>${ai.length} lời nhắc</b> vào bản tin này.`;
+      const changed = ai.filter((x) => x.edited || x.status !== "set");
+      if (!changed.length) return `${head} Kiểm tra lại bên dưới.`;
+      const what = (x) => (x.status === "removed" ? "đã xoá lời nhắc này"
+        : x.status === "done" ? "đã đánh dấu xong việc này"
+        : `đã đổi lời nhắc này sang ${api.esc(api.fmtWhen(x.at))}`);
+      return `${head} Sau đó bạn ${changed.map(what).join("; ")}.`;
+    }
+
     let editPicker = null;
     function digest(api, { editing = null, openFold = false } = {}) {
       const m = api.state.m;
@@ -139,7 +151,7 @@
         title: "✨ Bản tin việc chiều nay", sub: `${api.longDate(m.digestAt)} · ${api.fmtTime(m.digestAt)}`,
         key: "c-digest", onBack: () => api.home(),
         body: `<div class="screen-scroll">
-          <p style="margin:0 0 4px">AI đã xem <b>3 ảnh chụp màn hình</b> chiều nay và tự đặt <b>1 lời nhắc</b>. Kiểm tra lại bên dưới.</p>
+          <p style="margin:0 0 4px">${aiSummary(api, m)}</p>
           <p class="small muted" style="margin:0">AI không xoá ảnh, không gửi tin, không mở link thay bạn. Lựa chọn của bạn chỉ áp dụng cho ảnh này.</p>
 
           <div class="section-label">Đã đặt nhắc (${set.length})</div>
@@ -184,7 +196,7 @@
           if (!v || !v.ok) return editPicker && editPicker.flash();
           const card = api.app.querySelector(`.card[data-id="${id}"]`);
           const val = (k) => card.querySelector(`[name="${k}"]`).value.trim();
-          return withUndo(`Đã lưu · nhắc lúc ${api.fmtWhen(v.at)}`, () => Object.assign(it, { action: val("action") || it.action, to: val("to"), due: val("due"), at: v.at }));
+          return withUndo(`Đã lưu · nhắc lúc ${api.fmtWhen(v.at)}`, () => Object.assign(it, { action: val("action") || it.action, to: val("to"), due: val("due"), at: v.at, edited: true }));
         }
         case "done": return withUndo("Đã đánh dấu xong việc", () => (it.status = "done"));
         case "undone": return withUndo("Đã chuyển lại thành chưa xong", () => (it.status = "set"));
@@ -198,10 +210,12 @@
             to: ai.isTask ? ai.to : "", due: ai.isTask && ai.due !== "Không rõ" ? ai.due : "",
           }));
         }
-        case "undoAll":
-          return withUndo("Đã hoàn tác mọi lời nhắc AI tự đặt hôm nay", () => {
-            Object.values(m.items).forEach((x) => { if (x.byAI && x.status === "set") x.status = "removed"; });
-          });
+        case "undoAll": {
+          // Chỉ gỡ những lời nhắc AI tự đặt mà người dùng chưa sửa; lời nhắc đã sửa là của người dùng.
+          const targets = Object.values(m.items).filter((x) => x.byAI && !x.edited && x.status === "set");
+          if (!targets.length) return api.toast("Không còn lời nhắc nào do AI tự đặt mà bạn chưa sửa hoặc xử lý.");
+          return withUndo("Đã hoàn tác mọi lời nhắc AI tự đặt hôm nay", () => targets.forEach((x) => (x.status = "removed")));
+        }
         case "pause":
           m.paused = !m.paused; redraw();
           return api.toast(m.paused ? "Đã tạm dừng. AI sẽ không đọc ảnh mới." : "Đã bật lại tự tổng hợp.");

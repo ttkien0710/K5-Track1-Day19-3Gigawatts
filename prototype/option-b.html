@@ -8,16 +8,16 @@
   <!-- GHI CHÚ ĐIỀU PHỐI: chỉ hiện khi nhấn Shift + F. Người thử không thấy. -->
   <template id="facilitator-notes">
     <h3>THÔNG TIN KIỂM THỬ · OPTION B · Thẻ gợi ý việc</h3>
-    <p><b>Kỳ vọng hành vi (We expect the tester to):</b> đọc thẻ việc AI soạn ngay sau khi chụp, đối chiếu với đoạn chữ được tô sáng, sửa nếu thấy sai (kể cả <i>Đổi giờ</i> nhắc) rồi bấm <i>Duyệt</i>; xử lý thẻ thứ hai (ảnh biên lai, độ tự tin thấp); khi lời nhắc đến, mở ra và biết ngay việc gì, cho ai, hạn khi nào.</p>
+    <p><b>Kỳ vọng hành vi (We expect the tester to):</b> đọc thẻ việc AI soạn ngay sau khi chụp, đối chiếu với đoạn chữ được tô sáng, sửa nếu thấy sai (kể cả <i>Đổi giờ</i> nhắc) rồi bấm <i>Duyệt</i>; xử lý thẻ thứ hai (ảnh biên lai, độ tự tin thấp), thẻ này chỉ hiện sau khi thẻ đầu đã được Duyệt hoặc Bỏ qua; khi lời nhắc đến, mở ra và biết ngay việc gì, cho ai, hạn khi nào.</p>
     <p><b>Điểm nóng cần quan sát (Watch for):</b></p>
     <ul>
       <li>Có đọc đoạn tô sáng và dòng “suy ra từ ‘9h sáng mai’” không, hay bấm Duyệt ngay?</li>
       <li>Có giữ giờ AI đề xuất (20:00) hay bấm <i>Đổi giờ</i>? Đổi sang kiểu nào, bao nhiêu?</li>
       <li>Có để ý cảnh báo link bị cắt không? Có bấm “Xem cả ảnh” không?</li>
       <li>Thẻ biên lai (độ tự tin thấp, SAI CÓ CHỦ ĐÍCH): bỏ qua, sửa hay lỡ duyệt? Nếu lỡ duyệt: khi lời nhắc “Thanh toán 450.000 đ?” đến thì phản ứng thế nào?</li>
-      <li>Có tỏ ra khó chịu vì bị hỏi lúc đang vội không (nói gì, dừng bao lâu)? Có đóng thẻ rồi bấm “Cất điện thoại” luôn không?</li>
+      <li>Có tỏ ra khó chịu vì bị hỏi lúc đang vội không (nói gì, dừng bao lâu)? Có bấm ra ngoài để thu thẻ lại rồi bấm “Cất điện thoại” luôn không (khi đó thẻ biên lai không hiện)?</li>
     </ul>
-    <p><b>Cấm giải thích (Do not explain):</b> nhãn “Độ tự tin”, viền vàng, phần tô sáng, nút Duyệt / Bỏ qua / Đổi giờ, việc thẻ không tự đặt nhắc khi chưa duyệt, liên kết “Tự đặt nhắc thủ công”, nút “Cất điện thoại, đợi tới…”.</p>
+    <p><b>Cấm giải thích (Do not explain):</b> nhãn “Độ tự tin”, viền vàng, phần tô sáng, nút Duyệt / Bỏ qua / Đổi giờ, việc thẻ không tự đặt nhắc khi chưa duyệt, cách mở lại thẻ đã thu (bấm ảnh thu nhỏ), nút “Cất điện thoại, đợi tới…”.</p>
   </template>
 </head>
 <body>
@@ -32,6 +32,7 @@
      *  - Minh chứng đặt cạnh từng trường: đoạn chữ gốc tô sáng, dòng "suy ra từ…", cảnh báo link.
      *  - Giờ nhắc: AI đề xuất sẵn, người dùng bấm "Đổi giờ" để chọn "Nhắc tôi sau" / "Vào lúc" tới từng phút.
      *  - Lỗi cài sẵn: thẻ thứ hai cho ảnh biên lai (độ tự tin thấp) — giống hệt Option C.
+     *    Thẻ này chỉ hiện sau khi người dùng đã Duyệt hoặc Bỏ qua thẻ đầu.
      */
     const F = window.FIXTURE;
     const KEY = (id) => `b-${id}`;
@@ -62,7 +63,26 @@
       if (snap.r) api.setReminder(snap.r); else api.removeReminder(KEY(id));
     }
 
-    function suggestionCard(api, id, { pendingNote = "", onDone }) {
+    /*
+     * Hàng đợi thẻ: thẻ ảnh vừa chụp trước, thẻ biên lai sau.
+     * Chỉ chuyển sang thẻ kế tiếp khi thẻ hiện tại đã được xử lý (Duyệt hoặc Bỏ qua).
+     * Bấm ra ngoài chỉ thu thẻ lại; bấm ảnh thu nhỏ để mở lại thẻ chưa xử lý.
+     */
+    const QUEUE = [
+      { id: "task", note: "" },
+      { id: "bill", note: "1 gợi ý bạn chưa xem từ ảnh chụp lúc 15:45" },
+    ];
+    function nextCard(api) {
+      const q = QUEUE.find((c) => !api.state.handled[c.id]);
+      if (q) suggestionCard(api, q.id, { pendingNote: q.note });
+      return !!q;
+    }
+    function handled(api, id) {
+      api.state.handled[id] = true;
+      setTimeout(() => { if (api.scene === "t1" && !api.layer.querySelector(".sheet")) nextCard(api); }, 700);
+    }
+
+    function suggestionCard(api, id, { pendingNote = "" } = {}) {
       const ai = F.ai[id], s = F.shots[id], low = ai.confidence === "low", E = api.esc;
       const defAt = aiAt(api, id);
       const sh = api.sheet(`
@@ -90,8 +110,7 @@
             <span class="spacer"></span>
             <button class="btn btn-primary" id="b-ok">Duyệt</button>
           </div>
-          <div style="margin-top:10px"><button class="link-btn small" id="b-manual">Tự đặt nhắc thủ công</button></div>
-        </div>`, { onClose: () => onDone && onDone() });
+        </div>`);
       const v = (n) => sh.querySelector(`[name="${n}"]`).value.trim();
       let tp = null;
 
@@ -99,10 +118,14 @@
         sh.querySelector("#b-time-row").hidden = true;
         tp = api.timePicker(sh.querySelector("#b-time-host"), { initial: { mode: "at", at: defAt } });
       };
-      sh.querySelector("#b-skip").onclick = () => { api.closeSheet(); onDone && onDone(); };
+      sh.querySelector("#b-skip").onclick = () => {
+        api.closeSheet();
+        api.log(`[Hệ thống] Bỏ qua gợi ý cho ảnh ${s.takenAt}`);
+        handled(api, id);
+      };
       sh.querySelector("#b-view").onclick = () => {
         api.closeSheet();
-        api.viewShot(id, { highlight: ai.highlight, onBack: () => { api.chatApp(); suggestionCard(api, id, { pendingNote, onDone }); } });
+        api.viewShot(id, { highlight: ai.highlight, onBack: () => { api.chatApp(); suggestionCard(api, id, { pendingNote }); } });
       };
       sh.querySelector("#b-ok").onclick = () => {
         let at = defAt;
@@ -111,27 +134,9 @@
         api.state.items[id] = { action: v("action") || ai.action, to: v("to"), due: v("due"), src: id, approvedAt: api.now };
         setItemReminder(api, id, at);
         api.closeSheet();
-        api.toast(`Đã đặt nhắc lúc ${api.fmtWhen(at)}`, { undo: () => restore(api, id, snap) });
-        onDone && setTimeout(() => { if (api.scene === "t1") onDone(); }, 700);
+        api.toast(`Đã đặt nhắc lúc ${api.fmtWhen(at)}`, { undo: () => { restore(api, id, snap); api.state.handled[id] = false; } });
+        handled(api, id);
       };
-      sh.querySelector("#b-manual").onclick = () => manualSheet(api, id, onDone);
-    }
-
-    function manualSheet(api, id, onDone) {
-      const s = F.shots[id];
-      api.pickTime({
-        title: `Tự đặt nhắc cho ảnh lúc ${s.takenAt}`,
-        sub: "Không dùng gợi ý của AI. Lời nhắc chỉ mở lại ảnh này.",
-        initial: { mode: "at", at: api.HOME_AT }, confirm: "Đặt nhắc",
-        onCancel: () => onDone && onDone(),
-        onPick: (t) => {
-          const snap = snapshot(api, id);
-          api.state.items[id] = { action: `Ảnh chụp màn hình lúc ${s.takenAt}`, to: "", due: "", src: id, manual: true, approvedAt: api.now };
-          setItemReminder(api, id, t.at);
-          api.toast(`Đã đặt nhắc lúc ${api.fmtWhen(t.at)}`, { undo: () => restore(api, id, snap) });
-          onDone && setTimeout(() => { if (api.scene === "t1") onDone(); }, 700);
-        },
-      });
     }
 
     function reminderDetail(api, id) {
@@ -147,7 +152,7 @@
             <p class="card-title">${E(it.action)}</p>
             <dl class="kv">${it.to ? `<dt>Cho</dt><dd>${E(it.to)}</dd>` : ""}${it.due ? `<dt>Hạn</dt><dd>${E(it.due)}</dd>` : ""}
               <dt>Nhắc lúc</dt><dd>${E(api.fmtWhen(r.at))}</dd><dt>Nguồn</dt><dd>Ảnh ${E(s.takenAt)} · ${E(s.app)}</dd></dl>
-            ${it.manual ? "" : `<div class="small muted">Đoạn AI đã đọc:</div>${api.quote(id, ai.highlight)}${ai.warnings.map((w) => `<div class="warn-line">⚠️ ${E(w)}</div>`).join("")}`}
+            <div class="small muted">Đoạn AI đã đọc:</div>${api.quote(id, ai.highlight)}${ai.warnings.map((w) => `<div class="warn-line">⚠️ ${E(w)}</div>`).join("")}
           </div>
           <div class="row wrap" style="margin-top:12px">
             ${done
@@ -180,7 +185,7 @@
           api.toast(`Sẽ nhắc lại lúc ${api.fmtWhen(t.at)}`, { undo: () => { restore(api, id, snap); reminderDetail(api, id); } });
         },
       }));
-      on("#r-open", () => api.viewShot(id, { highlight: it.manual ? [] : ai.highlight, onBack: () => reminderDetail(api, id) }));
+      on("#r-open", () => api.viewShot(id, { highlight: ai.highlight, onBack: () => reminderDetail(api, id) }));
       on("#r-del", () => {
         const snap = snapshot(api, id);
         api.removeReminder(KEY(id));
@@ -193,21 +198,20 @@
     Frame.init({
       option: "B",
 
-      // Bấm ảnh thu nhỏ: mở lại thẻ của ảnh vừa chụp (nếu chưa duyệt)
+      // Bấm ảnh thu nhỏ: đã đặt nhắc → báo giờ; chưa → mở lại thẻ của ảnh vừa chụp (kể cả khi đã Bỏ qua)
       onThumbClick(api) {
         const r = api.getReminder(KEY("task"));
-        if (!r) suggestionCard(api, "task", {});
-        else api.toast(`Ảnh này đã được đặt nhắc lúc ${api.fmtWhen(r.at)}`);
+        if (r) return api.toast(`Ảnh này đã được đặt nhắc lúc ${api.fmtWhen(r.at)}`);
+        api.state.handled.task = false;
+        suggestionCard(api, "task");
       },
 
-      // Ngay sau khi chụp: AI đọc ảnh vừa chụp, soạn thẻ; sau đó hiện thẻ chưa xem của ảnh biên lai 15:45.
+      // Ngay sau khi chụp: AI đọc ảnh vừa chụp, soạn thẻ. Thẻ biên lai 15:45 chỉ hiện
+      // SAU KHI người dùng đã Duyệt hoặc Bỏ qua thẻ đầu.
       t1(api) {
-        api.state.items = {}; // các thẻ đã Duyệt, dùng lại khi lời nhắc đến
-        thinking(api, 1200, () =>
-          suggestionCard(api, "task", {
-            onDone: () => suggestionCard(api, "bill", { pendingNote: "1 gợi ý bạn chưa xem từ ảnh chụp lúc 15:45" }),
-          })
-        );
+        api.state.items = {};   // các thẻ đã Duyệt, dùng lại khi lời nhắc đến
+        api.state.handled = {}; // thẻ nào đã được Duyệt / Bỏ qua
+        thinking(api, 1200, () => nextCard(api));
       },
 
       // Khi cầm điện thoại lên: khung đã tự đặt lên màn hình khoá các lời nhắc đã duyệt và đã đến giờ.

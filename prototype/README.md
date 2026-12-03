@@ -37,7 +37,7 @@ Người thử luôn có thể bấm nút ở cột trái để đi tiếp, nên
 - Đồng hồ điện thoại bắt đầu ở **17:06** và **chạy theo giây thật** khi điện thoại đang trên tay (t1, t2). Ở context, travel, end thì đứng yên.
 - Khi bấm **Cất điện thoại**, thời gian nhảy thẳng tới **lời nhắc gần nhất** người thử (hoặc AI) đã đặt. Nếu không có lời nhắc nào sớm hơn thì nhảy tới **20:00** (về đến nhà). Ví dụ: lúc 17:07 đặt *Nhắc tôi sau 17 phút* → cầm điện thoại lên lúc **17:24**, trên đường về nhà.
 - Ở t2, nếu còn lời nhắc phía sau (hoặc chưa tới 20:00), cột trái có thêm nút **⏭ Cất điện thoại, đợi tới …** để đi tiếp tới mốc đó. Lời dẫn đổi theo giờ: trên đường về (trước 18:30), ở nhà, đêm muộn, sáng hôm sau…
-- Lời nhắc đến giờ khi điện thoại đang trên tay thì hiện banner; khi cầm điện thoại lên thì nằm sẵn trên màn hình khoá.
+- Lời nhắc đến giờ khi điện thoại đang trên tay thì hiện banner; khi cầm điện thoại lên thì nằm sẵn trên màn hình khoá. **Thông báo đã mở thì rời khỏi màn hình khoá** như điện thoại thật (vẫn còn trong app Nhắc); dời giờ thì sẽ báo lại vào giờ mới.
 
 ### Bộ chọn giờ dùng chung
 
@@ -46,7 +46,7 @@ Mọi chỗ hẹn giờ ở A/B/C đều dùng chung một bộ chọn: **Nhắc
 | Option | Chỗ dùng bộ chọn giờ |
 | :---: | :--- |
 | A | Bảng *Ghim việc* (mặc định *Vào lúc 20:00 hôm nay*), nút *⏰ Nhắc lại…*, nút *✎ Sửa* |
-| B | Nút *Đổi giờ* trên thẻ gợi ý (mặc định giờ AI đề xuất 20:00), *Tự đặt nhắc thủ công*, nút *⏰ Nhắc lại…* |
+| B | Nút *Đổi giờ* trên thẻ gợi ý (mặc định giờ AI đề xuất 20:00), nút *⏰ Nhắc lại…* |
 | C | *✎ Sửa* trong bản tin: đổi sang giờ khác 20:00 thì có thêm thông báo riêng đúng giờ đó |
 
 ### Điện thoại mô phỏng: mọi nút đều bấm được

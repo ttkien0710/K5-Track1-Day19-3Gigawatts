@@ -185,9 +185,11 @@
   const reminders = new Map();
   function setReminder(r) {
     const prev = reminders.get(r.key);
-    const next = Object.assign({ icon: "⏰", app: "Nhắc việc", status: "active", fired: false, body: "" }, prev || {}, r);
+    const next = Object.assign({ icon: "⏰", app: "Nhắc việc", status: "active", fired: false, seen: false, body: "" }, prev || {}, r);
     // Đặt / dời giờ: nếu thời điểm mới đã qua thì coi như đã báo (không bật banner giả).
     if (!("fired" in r) && (!prev || prev.at !== next.at)) next.fired = next.at <= simNow;
+    // Dời sang giờ mới: thông báo mới chưa được xem.
+    if (!("seen" in r) && prev && prev.at !== next.at) next.seen = false;
     reminders.set(r.key, next);
     if (!prev || prev.at !== next.at || prev.status !== next.status) {
       log(`[Hệ thống] Lời nhắc “${next.title}”: ${next.status === "done" ? "đánh dấu xong" : "báo lúc " + fmtWhen(next.at)}`);
@@ -197,7 +199,11 @@
   }
   function updateReminder(key, patch) {
     const r = reminders.get(key);
-    return r ? setReminder(Object.assign({}, r, patch, { key })) : null;
+    if (!r) return null;
+    const base = Object.assign({}, r);
+    // Dời giờ: tính lại "đã báo" / "đã xem" cho thời điểm mới.
+    if ("at" in patch && patch.at !== r.at) { delete base.fired; delete base.seen; }
+    return setReminder(Object.assign(base, patch, { key }));
   }
   function removeReminder(key) {
     const r = reminders.get(key);
@@ -209,6 +215,8 @@
   const getReminder = (key) => reminders.get(key) || null;
   const activeReminders = () => [...reminders.values()].filter((r) => r.status === "active").sort((a, b) => a.at - b.at);
   const dueReminders = () => activeReminders().filter((r) => r.at <= simNow);
+  /** Thông báo còn nằm trên màn hình khoá: đã đến giờ và người dùng chưa mở (mở rồi thì biến mất như điện thoại thật). */
+  const notifReminders = () => dueReminders().filter((r) => !r.seen);
 
   /** Điểm dừng tiếp theo khi cất điện thoại: lời nhắc gần nhất, hoặc lúc về nhà (20:00) nếu còn sớm hơn. */
   function nextStop() {
@@ -241,6 +249,8 @@
     const r = reminders.get(key);
     layer.querySelectorAll(".notif-banner").forEach((n) => n.remove());
     if (!r) return remindersApp();
+    // Mở thông báo đã đến giờ thì nó rời khỏi màn hình khoá (lời nhắc vẫn còn trong app Nhắc).
+    if (r.at <= simNow && !r.seen) { r.seen = true; onRemindersChanged(); }
     statusBar({});
     if (r.onOpen) r.onOpen(r);
     else remindersApp();
@@ -453,7 +463,7 @@
   /* ---- Màn hình khoá & màn hình chính ---- */
   const agoLabel = (t) => { const m = Math.floor((simNow - t) / MIN); return m < 1 ? "bây giờ" : m < 60 ? `${m} phút trước` : fmtTime(t); };
   function renderLockList(list) {
-    const due = dueReminders().sort((a, b) => b.at - a.at);
+    const due = notifReminders().sort((a, b) => b.at - a.at);
     list.innerHTML = due.length ? "" : `<div class="lock-empty">Không có thông báo mới</div>`;
     due.forEach((r) => {
       const n = el(`<button class="notif" data-log="Thông báo: ${esc(r.title)}">
@@ -474,7 +484,7 @@
     app.querySelector(".lock-unlock").onclick = home;
   }
   function notifLabel() {
-    const n = dueReminders().length;
+    const n = notifReminders().length;
     return n ? `🔔 ${n} thông báo` : "🔔 Không có thông báo mới";
   }
   const APPS = [
