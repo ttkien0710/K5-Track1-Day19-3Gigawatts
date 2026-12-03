@@ -23,6 +23,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; }
 body { font-family: var(--font); color: var(--ink); background: var(--bg); font-size: 15px; line-height: 1.45; }
 button { font: inherit; cursor: pointer; }
@@ -52,7 +53,8 @@ a { color: var(--brand); }
 .statusbar { position: absolute; top: 0; left: 0; right: 0; height: 40px; z-index: 30;
   display: flex; justify-content: space-between; align-items: center; padding: 0 26px;
   font-weight: 650; font-size: 14px; pointer-events: none; }
-.statusbar.dark { color: #fff; }
+.statusbar { background: #fff; }
+.statusbar.dark { color: #fff; background: transparent; }
 .app { position: absolute; inset: 0; padding-top: 40px; overflow-y: auto; }
 .layer { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
 .layer > * { pointer-events: auto; }
@@ -208,3 +210,44 @@ details.fold > .fold-body { padding: 0 14px 14px; }
 .thinking { position: absolute; left: 118px; bottom: 54px; z-index: 16; background: #1f2937; color: #fff; font-size: 13px; border-radius: 999px; padding: 6px 12px; }
 .card.done { opacity: .55; }
 .screen-scroll { padding: 14px; }
+
+/* ---------- Đồng hồ mô phỏng: ngày ở cột lời dẫn, điện thoại tắt màn hình ---------- */
+.side .sd-date { color: var(--muted); font-weight: 600; margin-top: 2px; }
+.phone-off { height: calc(100% + 40px); margin-top: -40px; background: #000; }
+
+/* ---------- Bộ chọn giờ dùng chung: "Nhắc tôi sau" | "Vào lúc" ---------- */
+.tp { margin-top: 4px; }
+.seg { display: flex; gap: 3px; padding: 3px; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; }
+.seg-btn { flex: 1; border: 0; background: transparent; border-radius: 8px; padding: 7px 8px; font-weight: 600; color: var(--muted); }
+.seg-btn.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.tp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; }
+.tp-num { width: 64px; text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; }
+.tp-day { width: auto; flex: 1 1 150px; }
+.tp-preview { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--soft); font-size: 14px; font-weight: 600; }
+.tp-preview.err { background: #fdecec; color: var(--danger); }
+.shake { animation: shake .35s ease-in-out; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+/* ---------- Danh sách trong app (Zalo, Nhắc, Ngân hàng) ---------- */
+.pad-x { padding-left: 14px; padding-right: 14px; }
+.list { display: flex; flex-direction: column; }
+.list-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line);
+  background: #fff; color: var(--ink); padding: 12px 14px; }
+.list-row:hover { background: var(--soft); }
+.list-row .lr-main { flex: 1; min-width: 0; }
+.list-row .lr-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-row .lr-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.list-row .lr-icon { font-size: 20px; width: 26px; text-align: center; flex: none; }
+.lr-badge { background: var(--danger); color: #fff; border-radius: 999px; font-size: 11px; font-weight: 700; padding: 0 6px; }
+.list-empty { padding: 0 14px 6px; color: var(--muted); font-size: 14px; }
+.old-shot { height: 600px; }
+button.sc-back { border: 0; background: none; color: inherit; padding: 0 4px 0 0; line-height: 1; }
+
+/* ---------- Màn hình khoá / chính: thông báo ---------- */
+.lock-empty { text-align: center; font-size: 14px; opacity: .75; }
+.home-notif { display: block; margin: 0 auto 24px; border: 0; background: rgba(255,255,255,.2); color: #fff; border-radius: 999px; padding: 6px 14px; font-size: 13px; }
+
+/* ---------- Trạng thái đã xong ---------- */
+.card.ok { border-color: #b7e2c4; background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+/* Zalo đang mở: thanh tiêu đề (có nút quay lại) luôn ở trên cùng khi cuộn */
+.sc-live > .sc-head { position: sticky; top: -40px; z-index: 2; }

@@ -7,10 +7,21 @@
  *   Lỗi ở ảnh "bill" là LỖI CÀI SẴN CÓ CHỦ ĐÍCH (xem Chặng 2) để quan sát Recovery.
  */
 window.FIXTURE = {
+  /* Đồng hồ mô phỏng bắt đầu lúc chụp màn hình và chạy theo giây thật khi điện thoại đang trên tay.
+     Khi người thử "cất điện thoại", thời gian nhảy tới lời nhắc gần nhất (hoặc tới lúc về nhà nếu không có). */
   day: {
-    today: "Thứ Tư, 2 tháng 12",
-    todayShort: "02/12",
-    tomorrowLabel: "Thứ Năm 03/12",
+    start: "2026-12-02T17:06:00", // Thứ Tư 02/12/2026, ngay lúc tin nhắn đến
+    homeAt: "20:00",              // giờ về đến nhà, ăn tối xong (mốc dừng mặc định khi không có lời nhắc)
+  },
+
+  /* Bộ chọn giờ dùng chung cho cả A/B/C: "Nhắc tôi sau" (giờ + phút) hoặc "Vào lúc" (giờ:phút + ngày).
+     Các mốc dưới đây chỉ là nút chọn nhanh; người thử luôn nhập được chính xác đến từng phút. */
+  timePresets: {
+    after: [15, 30, 60, 180],                           // phút
+    at: [
+      { label: "Tối nay 20:00", dayOffset: 0, hm: "20:00" },
+      { label: "Sáng mai 07:30", dayOffset: 1, hm: "07:30" },
+    ],
   },
 
   /* ---------- 3 ảnh chụp màn hình trong buổi chiều ---------- */
@@ -61,7 +72,7 @@ window.FIXTURE = {
     },
   },
 
-  /* Tin nhắn trôi tiếp sau 17:06 (dùng khi người thử tự mở lại Zalo lúc 20:00) */
+  /* Tin nhắn trôi tiếp sau 17:06: chỉ hiện những tin có giờ ≤ giờ mô phỏng khi người thử mở lại Zalo */
   laterMessages: [
     { from: "Anh Tuấn (Hoa Sen)", time: "17:20", parts: [{ text: "À yêu cầu số 2 bên mình đổi lại chút, đã cập nhật trong sheet." }] },
     { from: "Hà (Design)", time: "17:41", parts: [{ text: "Chị Linh ơi em sửa xong header rồi ạ" }] },
@@ -69,6 +80,12 @@ window.FIXTURE = {
     { from: "Minh (Dev)", time: "18:32", parts: [{ text: "Build staging lỗi, em đang xem" }] },
     { from: "Minh (Dev)", time: "18:47", parts: [{ text: "Fix rồi ạ" }] },
     { from: "Anh Tuấn (Hoa Sen)", time: "19:15", parts: [{ text: "👍" }] },
+  ],
+
+  /* Các cuộc trò chuyện khác trong Zalo (chỉ để danh sách chat trông như thật, không liên quan nhiệm vụ) */
+  otherChats: [
+    { name: "Mẹ", last: "Tối nay con có về ăn cơm không?", time: "16:40" },
+    { name: "Lớp K5 – Track 1", last: "Mai nhớ mang laptop nhé cả lớp", time: "15:12" },
   ],
 
   /* ---------- CANNED AI OUTPUT (chỉ Option B và C dùng) ---------- */
@@ -80,7 +97,7 @@ window.FIXTURE = {
       to: "Chị Linh (PM)",
       due: "09:00 · Thứ Năm 03/12",
       dueSource: "suy ra từ “9h sáng mai”",
-      remindAt: "20:00 hôm nay",
+      remindAt: { dayOffset: 0, hm: "20:00" }, // AI đề xuất: 20:00 cùng ngày chụp
       reason: "Có lời yêu cầu “gửi chị…” và hạn chót “9h sáng mai”.",
       warnings: ["Không đọc được đầy đủ link: link trong ảnh bị cắt."],
       highlight: ["request", "deadline", "link"],
@@ -100,7 +117,7 @@ window.FIXTURE = {
       to: "NGUYEN VAN NAM",
       due: "Không rõ",
       dueSource: "không tìm thấy ngày giờ trong ảnh",
-      remindAt: "20:00 hôm nay",
+      remindAt: { dayOffset: 0, hm: "20:00" },
       reason: "Có số tiền và tên người nhận, nhưng có thể là giao dịch đã hoàn tất.",
       warnings: ["Độ tự tin thấp: AI không chắc đây là việc cần làm."],
       highlight: ["amount", "to"],
@@ -110,7 +127,6 @@ window.FIXTURE = {
   /* ---------- Lựa chọn thủ công (chỉ Option A dùng; không có AI) ---------- */
   manual: {
     taskTypes: ["Gửi file", "Trả lời", "Thanh toán"],
-    remindTimes: ["Tối nay 20:00", "Sau 1 giờ", "Sáng mai 07:30"],
   },
 
   /* ---------- Lời dẫn bên ngoài điện thoại (giống hệt ở A/B/C) ---------- */
@@ -122,26 +138,39 @@ window.FIXTURE = {
       cta: "📸 Chụp màn hình",
     },
     t1: {
-      clock: "17:06",
       title: "Bạn vừa chụp màn hình",
       text: "Bạn sắp phải đi. Khi sẵn sàng, cất điện thoại và về nhà.",
       cta: "🚶 Cất điện thoại, đi về nhà",
     },
     travel: {
-      clock: "20:00",
-      title: "Ba tiếng sau…",
-      text: "Bạn đã về đến nhà và ăn tối xong. Điện thoại đang để trên bàn.",
+      homeText: "Bạn đã về đến nhà và ăn tối xong. Điện thoại đang để trên bàn.", // dùng đúng lúc 20:00
+      buzz: "Điện thoại vừa rung.",                                          // thêm vào khi có lời nhắc đến giờ
       cta: "📱 Cầm điện thoại lên",
     },
     t2: {
-      clock: "20:00",
-      title: "Ở nhà",
-      text: "Hãy bắt tay vào việc mà bạn đã định làm lúc chiều.",
+      text: "Hãy bắt tay vào việc mà bạn đã định làm khi chụp màn hình.",
       cta: "✓ Tôi đã biết mình cần làm gì",
+      wait: "⏭ Cất điện thoại, đợi tới",
     },
+  },
+
+  /* Lời dẫn theo thời điểm người thử cầm điện thoại lên (frame.js › placeOf chọn theo giờ mô phỏng) */
+  places: {
+    commute: { title: "Trên đường về nhà", travel: "Bạn đang trên đường về nhà, điện thoại để trong túi.", t2: "Bạn đang trên đường về nhà." },
+    home:    { title: "Ở nhà",             travel: "Bạn đã về đến nhà. Điện thoại đang để trên bàn." },
+    late:    { title: "Đêm muộn",          travel: "Đã khuya, bạn chuẩn bị đi ngủ." },
+    morning: { title: "Sáng hôm sau",      travel: "Đã sang sáng hôm sau, bạn vừa thức dậy." },
+    nextday: { title: "Ngày hôm sau",      travel: "Đã sang ngày hôm sau." },
+    later:   { title: "Vài ngày sau",      travel: "Đã qua vài ngày." },
   },
 
   /* Thứ tự luân phiên cho 3 người thử (Latin square) */
   rotation: { 1: "ABC", 2: "BCA", 3: "CAB" },
   optionNames: { A: "Tự ghim việc", B: "Thẻ gợi ý việc", C: "Bản tin việc buổi tối" },
+  /* Mô tả trung tính, chỉ nêu cơ chế — hiện ở màn hình cuối để người thử nhớ lại khi trả lời câu hỏi so sánh */
+  optionSummaries: {
+    A: "Bạn tự ghim ảnh vừa chụp và chọn giờ nhắc. Không có AI.",
+    B: "AI soạn thẻ việc ngay khi bạn chụp; bạn duyệt, sửa hoặc bỏ qua.",
+    C: "AI tự xử lý ảnh và gửi một bản tin lúc 20:00; bạn xem lại.",
+  },
 };

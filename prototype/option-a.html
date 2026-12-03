@@ -8,16 +8,17 @@
   <!-- GHI CHÚ ĐIỀU PHỐI: chỉ hiện khi nhấn Shift + F. Người thử không thấy. -->
   <template id="facilitator-notes">
     <h3>THÔNG TIN KIỂM THỬ · OPTION A · Tự ghim việc</h3>
-    <p><b>Kỳ vọng hành vi (We expect the tester to):</b> bấm <i>📌 Ghim việc</i> (hoặc ảnh thu nhỏ) ngay sau khi chụp, chọn loại việc và mốc giờ rồi bấm <i>Ghim</i>; lúc 20:00 bấm thông báo để mở lại ảnh và tự đọc ra việc, người giao, hạn chót.</p>
+    <p><b>Kỳ vọng hành vi (We expect the tester to):</b> bấm <i>📌 Ghim việc</i> (hoặc ảnh thu nhỏ) ngay sau khi chụp, chọn loại việc và giờ nhắc (<i>Nhắc tôi sau</i> hoặc <i>Vào lúc</i>) rồi bấm <i>Ghim</i>; khi lời nhắc đến, bấm thông báo để mở lại ảnh và tự đọc ra việc, người giao, hạn chót.</p>
     <p><b>Điểm nóng cần quan sát (Watch for):</b></p>
     <ul>
       <li>Có ghim không, hay bấm “Cất điện thoại” luôn vì đang vội? Mất bao nhiêu chạm, bao lâu?</li>
-      <li>Có chọn loại việc (không bắt buộc) hay bỏ qua? Có đổi giờ mặc định không?</li>
-      <li>Nếu chọn “Sáng mai 07:30”: lúc 20:00 không có thông báo → phản ứng thế nào?</li>
-      <li>Lúc 20:00: có tự đọc ra hạn “9h sáng mai” trong ảnh không? Có tìm link không?</li>
+      <li>Có chọn loại việc (không bắt buộc) hay bỏ qua? Giữ giờ mặc định 20:00 hay tự đổi? Chọn kiểu “Nhắc tôi sau” hay “Vào lúc”, nhập bao nhiêu?</li>
+      <li>Thời gian trong prototype nhảy tới đúng giờ nhắc đã đặt. Nếu hẹn sớm (đang trên đường về), có bấm <i>Nhắc lại…</i> hay <i>Xong việc</i> không?</li>
+      <li>Nếu hẹn sáng mai: lúc 20:00 không có thông báo → phản ứng thế nào?</li>
+      <li>Khi mở lời nhắc: có tự đọc ra hạn “9h sáng mai” trong ảnh không? Có tìm link không?</li>
       <li>Nếu không ghim: có tự mở Ảnh hoặc Zalo để tìm lại không?</li>
     </ul>
-    <p><b>Cấm giải thích (Do not explain):</b> nút <i>Ghim việc</i>, dòng “Ứng dụng không đọc nội dung ảnh”, các lựa chọn giờ, ý nghĩa của loại việc, nút Nhắc lại / Bỏ ghim.</p>
+    <p><b>Cấm giải thích (Do not explain):</b> nút <i>Ghim việc</i>, dòng “Ứng dụng không đọc nội dung ảnh”, bộ chọn giờ, ý nghĩa của loại việc, nút Nhắc lại / Bỏ ghim, nút “Cất điện thoại, đợi tới…”.</p>
   </template>
 </head>
 <body>
@@ -29,88 +30,134 @@
      * Phụ trách: Đào Ngọc Hân (Thành viên 1)
      * Quyết định thiết kế (three-option-design-sheet.md › Chặng 3):
      *  - Người dùng tự quyết ảnh nào là việc, loại việc, giờ nhắc. Hệ thống chỉ hẹn giờ.
-     *  - Chọn sẵn "Tối nay 20:00" để bớt chạm lúc đang vội (≈ 2 chạm nếu không chọn loại việc).
+     *  - Chọn sẵn "Vào lúc 20:00 hôm nay" để bớt chạm lúc đang vội (≈ 2 chạm nếu không chọn loại việc);
+     *    vẫn đổi được sang "Nhắc tôi sau" hoặc giờ khác chính xác đến từng phút.
      *  - Không đọc nội dung ảnh: lời nhắc chỉ đưa lại ảnh + loại việc người dùng tự chọn.
      */
     const F = window.FIXTURE;
-    const NOTIF_TIME = { "Tối nay 20:00": "bây giờ", "Sau 1 giờ": "18:06", "Sáng mai 07:30": null };
+    const KEY = "a-pin";
+    const SHOT = F.shots.task;
+
+    function setPin(api, at) {
+      const type = api.state.pinType;
+      api.setReminder({
+        key: KEY, at, status: "active", app: "Ảnh", icon: "📌",
+        title: type ? `Việc đã ghim: ${type}` : "Bạn có một ảnh đã ghim",
+        body: `Ảnh chụp màn hình lúc ${SHOT.takenAt} · ${SHOT.app}`,
+        onOpen: () => reminderDetail(api),
+      });
+    }
+    /** Chụp lại trạng thái để Hoàn tác. */
+    function snapshot(api) {
+      const r = api.getReminder(KEY);
+      return { r: r && { ...r }, type: api.state.pinType || null };
+    }
+    function restore(api, snap) {
+      api.state.pinType = snap.type;
+      if (snap.r) api.setReminder(snap.r); else api.removeReminder(KEY);
+    }
 
     function pinButton(api) {
       api.layer.querySelectorAll(".pin-btn").forEach((n) => n.remove());
-      const p = api.state.pinned;
-      const b = api.el(`<button class="btn btn-sm pin-btn" style="position:absolute;left:118px;bottom:40px;z-index:16;box-shadow:0 4px 14px rgba(0,0,0,.18)">
-        ${p ? `📌 Đã ghim · ${api.esc(p.time)}` : "📌 Ghim việc"}</button>`);
+      if (api.scene !== "t1") return;
+      const r = api.getReminder(KEY);
+      const label = r && r.status === "active" ? `📌 Đã ghim · nhắc ${api.fmtTime(r.at)}` : "📌 Ghim việc";
+      const b = api.el(`<button class="btn btn-sm pin-btn" style="position:absolute;left:118px;bottom:40px;z-index:16;box-shadow:0 4px 14px rgba(0,0,0,.18)">${api.esc(label)}</button>`);
       b.onclick = () => pinSheet(api);
       api.layer.appendChild(b);
     }
 
     function pinSheet(api, { onSaved } = {}) {
-      const cur = api.state.pinned || { type: null, time: F.manual.remindTimes[0] };
-      let type = cur.type, time = cur.time;
+      const r = api.getReminder(KEY), E = api.esc;
+      let type = api.state.pinType || null;
       const sh = api.sheet(`
         <p class="card-title">📌 Ghim ảnh này làm việc cần làm</p>
         <p class="small muted" style="margin:0 0 12px">Nhắc lại ảnh này vào giờ bạn chọn. Ứng dụng không đọc nội dung ảnh.</p>
         <div class="row" style="align-items:flex-start;gap:12px">
           ${api.shot("task", { scale: 0.2 })}
-          <div style="flex:1">
+          <div style="flex:1;min-width:0">
             <div class="section-label" style="margin-top:0">Việc cần làm (không bắt buộc)</div>
-            <div class="chips" id="types">${F.manual.taskTypes.map((t) => `<button class="chip ${t === type ? "on" : ""}" data-v="${api.esc(t)}" data-log="Chọn loại việc: ${api.esc(t)}">${api.esc(t)}</button>`).join("")}</div>
-            <div class="section-label">Nhắc tôi lúc</div>
-            <div class="chips" id="times">${F.manual.remindTimes.map((t) => `<button class="chip ${t === time ? "on" : ""}" data-v="${api.esc(t)}" data-log="Chọn giờ nhắc: ${api.esc(t)}">${api.esc(t)}</button>`).join("")}</div>
+            <div class="chips" id="types">${F.manual.taskTypes.map((t) => `<button class="chip ${t === type ? "on" : ""}" data-v="${E(t)}" data-log="Chọn loại việc: ${E(t)}">${E(t)}</button>`).join("")}</div>
           </div>
         </div>
-        <div class="row" style="margin-top:18px">
+        <div class="section-label">Nhắc tôi</div>
+        <div id="a-time"></div>
+        <div class="row" style="margin-top:16px">
           <button class="btn" id="a-cancel">Huỷ</button><span class="spacer"></span>
-          <button class="btn btn-primary" id="a-ok">Ghim</button>
+          <button class="btn btn-primary" id="a-ok">${r ? "Lưu" : "Ghim"}</button>
         </div>`);
+      const tp = api.timePicker(sh.querySelector("#a-time"), {
+        initial: r && r.status === "active" ? { mode: "at", at: r.at } : { mode: "at", at: api.HOME_AT },
+      });
       sh.querySelectorAll("#types .chip").forEach((c) => (c.onclick = () => {
         type = type === c.dataset.v ? null : c.dataset.v;
         sh.querySelectorAll("#types .chip").forEach((x) => x.classList.toggle("on", x.dataset.v === type));
       }));
-      sh.querySelectorAll("#times .chip").forEach((c) => (c.onclick = () => {
-        time = c.dataset.v;
-        sh.querySelectorAll("#times .chip").forEach((x) => x.classList.toggle("on", x.dataset.v === time));
-      }));
       sh.querySelector("#a-cancel").onclick = () => api.closeSheet();
       sh.querySelector("#a-ok").onclick = () => {
-        const before = api.state.pinned;
-        api.state.pinned = { type, time };
+        const v = tp.get();
+        if (!v.ok) return tp.flash();
+        const snap = snapshot(api);
+        api.state.pinType = type;
+        setPin(api, v.at);
         api.closeSheet();
-        if (onSaved) onSaved();
-        else pinButton(api);
-        api.toast(`Đã ghim · nhắc ${time.toLowerCase()}`, {
-          undo: () => { api.state.pinned = before || null; onSaved ? onSaved() : pinButton(api); },
-        });
+        const refresh = () => (onSaved ? onSaved() : pinButton(api));
+        refresh();
+        api.toast(`Đã ghim · nhắc lúc ${api.fmtWhen(v.at)}`, { undo: () => { restore(api, snap); refresh(); } });
       };
     }
 
     function reminderDetail(api) {
-      const p = api.state.pinned;
-      api.setClock("20:00");
-      api.app.innerHTML = `
-        <div class="app-head"><button class="ah-back" data-log="Lời nhắc: quay lại">‹</button>
-          <div><div class="ah-title">📌 ${p.type ? "Việc đã ghim: " + api.esc(p.type) : "Ảnh đã ghim"}</div>
-          <div class="ah-sub">Ghim lúc 17:06 · nhắc ${api.esc(p.time.toLowerCase())}</div></div></div>
-        <div class="screen-scroll">
-          <div class="row wrap" id="a-actions">
-            <button class="btn btn-sm btn-primary" id="a-done">✓ Xong việc</button>
-            <button class="btn btn-sm" id="a-snooze">⏰ Nhắc lại sau 1 giờ</button>
+      const r = api.getReminder(KEY), E = api.esc;
+      if (!r) return api.home();
+      const done = r.status === "done", type = api.state.pinType;
+      const root = api.screen({
+        title: `📌 ${type ? "Việc đã ghim: " + type : "Ảnh đã ghim"}`,
+        sub: `Ghim lúc ${SHOT.takenAt} · ${done ? "đã xong lúc " + api.fmtTime(r.doneAt) : "nhắc lúc " + api.fmtWhen(r.at)}`,
+        key: "a-detail", onBack: () => api.home(),
+        body: `<div class="screen-scroll">
+          ${done ? `<div class="card ok" style="margin-bottom:10px">✓ Đã đánh dấu xong việc</div>` : ""}
+          <div class="row wrap">
+            ${done
+              ? `<button class="btn btn-sm" id="a-undone">↺ Chưa xong</button>`
+              : `<button class="btn btn-sm btn-primary" id="a-done">✓ Xong việc</button>
+                 <button class="btn btn-sm" id="a-snooze">⏰ Nhắc lại…</button>`}
             <button class="btn btn-sm" id="a-edit">✎ Sửa</button>
             <button class="btn btn-sm btn-ghost" id="a-unpin">Bỏ ghim</button>
           </div>
-          <div class="section-label">Ảnh chụp màn hình · 17:06 · Zalo</div>
+          <div class="section-label">Ảnh chụp màn hình · ${E(SHOT.takenAt)} · ${E(SHOT.app)}</div>
           ${api.shot("task", { scale: 0.92 })}
-        </div>`;
-      api.app.querySelector(".ah-back").onclick = () => api.home();
-      api.app.querySelector("#a-done").onclick = () => api.toast("Đã đánh dấu xong việc");
-      api.app.querySelector("#a-snooze").onclick = () => api.toast("Sẽ nhắc lại lúc 21:00");
-      api.app.querySelector("#a-edit").onclick = () => pinSheet(api, { onSaved: () => reminderDetail(api) });
-      api.app.querySelector("#a-unpin").onclick = () => {
-        const before = api.state.pinned;
-        api.state.pinned = null;
+        </div>`,
+      });
+      const on = (id, fn) => { const b = root.querySelector(id); if (b) b.onclick = fn; };
+      on("#a-done", () => {
+        const snap = snapshot(api);
+        api.updateReminder(KEY, { status: "done", doneAt: api.now });
+        reminderDetail(api);
+        api.toast("Đã đánh dấu xong việc", { undo: () => { restore(api, snap); reminderDetail(api); } });
+      });
+      on("#a-undone", () => {
+        api.updateReminder(KEY, { status: "active" });
+        reminderDetail(api);
+        api.toast("Đã chuyển lại thành chưa xong");
+      });
+      on("#a-snooze", () => api.pickTime({
+        title: "⏰ Nhắc lại ảnh này", initial: { mode: "after", mins: 60 }, confirm: "Nhắc lại",
+        onPick: (v) => {
+          const snap = snapshot(api);
+          api.updateReminder(KEY, { at: v.at, status: "active" });
+          reminderDetail(api);
+          api.toast(`Sẽ nhắc lại lúc ${api.fmtWhen(v.at)}`, { undo: () => { restore(api, snap); reminderDetail(api); } });
+        },
+      }));
+      on("#a-edit", () => pinSheet(api, { onSaved: () => reminderDetail(api) }));
+      on("#a-unpin", () => {
+        const snap = snapshot(api);
+        api.removeReminder(KEY);
+        api.state.pinType = null;
         api.home();
-        api.toast("Đã bỏ ghim. Ảnh vẫn ở trong thư viện.", { undo: () => { api.state.pinned = before; reminderDetail(api); } });
-      };
+        api.toast("Đã bỏ ghim. Ảnh vẫn ở trong thư viện.", { undo: () => { restore(api, snap); reminderDetail(api); } });
+      });
     }
 
     Frame.init({
@@ -118,22 +165,11 @@
 
       onThumbClick(api) { pinSheet(api); },
 
-      // 17:06 — ngay sau khi chụp: chỉ thêm nút Ghim cạnh ảnh thu nhỏ. Không có gì tự bật lên.
+      // Ngay sau khi chụp: chỉ thêm nút Ghim cạnh ảnh thu nhỏ. Không có gì tự bật lên.
       t1(api) { pinButton(api); },
 
-      // 20:00 — chỉ có thông báo nếu người dùng đã ghim và giờ nhắc đã đến.
-      t2(api) {
-        const p = api.state.pinned;
-        if (!p) return;
-        const when = NOTIF_TIME[p.time];
-        if (when === null) return; // hẹn sáng mai: tối nay không có gì
-        api.addLockNotification({
-          app: "Ảnh", icon: "📌", time: when,
-          title: p.type ? `Việc đã ghim: ${p.type}` : "Bạn có một ảnh đã ghim",
-          body: "Ảnh chụp màn hình lúc 17:06 · Zalo",
-          onOpen: () => reminderDetail(api),
-        });
-      },
+      // Khi cầm điện thoại lên: khung đã tự đặt thông báo lên màn hình khoá nếu giờ ghim đã đến.
+      t2() {},
     });
   </script>
 </body>

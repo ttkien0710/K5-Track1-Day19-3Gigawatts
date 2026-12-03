@@ -10,12 +10,13 @@
   <main class="page">
     <h1>Giữ lại việc từ ảnh chụp màn hình</h1>
     <p class="lead">Bạn sẽ thử lần lượt <b>3 phương án</b> cho cùng một tình huống. Không có cách làm đúng hay sai. Hãy thao tác như khi dùng điện thoại của chính mình và nói to những gì bạn đang nghĩ.</p>
+    <p class="small muted">Trang này chỉ ghi lại các nút bạn bấm và thời điểm bấm, lưu tạm trong trình duyệt để nhóm xem lại. Không ghi âm, không ghi hình, không gửi đi đâu.</p>
 
     <div class="card">
       <p class="card-title">Tình huống</p>
       <p style="margin:0">17:06 chiều, bạn đang vội rời chỗ làm thì nhóm chat dự án có tin nhắn mới giao việc cho bạn. Bạn chụp màn hình lại rồi cất điện thoại. 20:00 tối, bạn đã về đến nhà.</p>
       <p class="card-title" style="margin-top:12px">Nhiệm vụ</p>
-      <p style="margin:0">Giữ lại việc trong tin nhắn khi đang vội, và tối nay ở nhà, bắt tay vào làm đúng việc đó trước hạn.</p>
+      <p style="margin:0">Hãy thử dùng từng phương án để giữ lại việc trong tin nhắn khi bạn đang vội, và đến 20:00 ở nhà thì biết chính xác mình cần làm việc gì, cho ai và trước mấy giờ.</p>
     </div>
 
     <div class="section-label">Người điều phối chọn người thử</div>
@@ -26,7 +27,8 @@
       <span class="muted small" id="start-hint">Chọn người thử trước.</span>
     </div>
 
-    <p class="small muted" style="margin-top:36px">Dành cho người điều phối: trong lúc thử, nhấn <b>Shift + F</b> để mở ghi chú điều phối và nhật ký thao tác. Không mở khi người thử đang nhìn màn hình.</p>
+    <p class="small muted" style="margin-top:36px">Dành cho người điều phối: trong lúc thử, nhấn <b>Shift + F</b> để mở ghi chú điều phối và nhật ký thao tác. Không mở khi người thử đang nhìn màn hình.
+      <button class="link-btn small" id="clear-log" style="margin-left:6px">Xoá nhật ký trước khi bắt đầu phiên thật</button></p>
   </main>
 
   <script src="shared/fixture.js"></script>
@@ -62,6 +64,12 @@
       render();
     }
     start.addEventListener("click", (e) => { if (!picked) e.preventDefault(); });
+    document.getElementById("clear-log").onclick = () => {
+      if (confirm("Xoá toàn bộ nhật ký thao tác đang lưu trong trình duyệt này?")) {
+        sessionStorage.removeItem("proto-log");
+        alert("Đã xoá nhật ký.");
+      }
+    };
     render();
   </script>
 </body>
